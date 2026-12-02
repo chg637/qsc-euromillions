@@ -23,7 +23,7 @@
   "note": "montant officiel lu sur fdj.fr (estimation API : 99 M€)"
  },
  "n_grilles": 2,
- "grilles_figees": 0,
+ "grilles_figees": 2,
  "n_grilles_regle_jackpot": 2,
  "n_grilles_plancher": null,
  "mise": {
