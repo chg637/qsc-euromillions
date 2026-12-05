@@ -39,6 +39,7 @@ class GameSpec:
     bonus_quantile: float           # idem pour le bonus
     ventes_defaut: Optional[int] = None         # grilles vendues par tirage, si non estimées
     ev_rangs_bas_defaut: Optional[float] = None  # EV des rangs bas par grille, si cache de montants absent
+    jackpot_min_meur: Optional[float] = None     # sous ce jackpot (M€), la règle ne joue aucune grille ; None = pas de seuil
 
 
 EUROMILLIONS = GameSpec(
@@ -46,6 +47,10 @@ EUROMILLIONS = GameSpec(
     n_pool=50, k_pick=5, bonus="etoiles", bonus_pool=12,
     prix_grille=2.50, draw_weekdays=(1, 4),          # mardi, vendredi
     impop_quantile=0.10, bonus_quantile=0.25,
+    # Décision du 05/12/2026 (audit) : aucune grille sous 100 M€. La perte par euro misé va de 0,74 à
+    # 17 M€ à 0,52 à 100 M€ puis 0,16 à 250 M€ ; sur 2023-2026, ne plus jouer sous 100 M€ la fait passer
+    # de 0,52 [0,49 ; 0,54] à 0,35 [0,32 ; 0,37] en moyenne. Propre à l'EuroMillions : le Loto n'a pas de seuil.
+    jackpot_min_meur=100.0,
 )
 
 LOTO = GameSpec(

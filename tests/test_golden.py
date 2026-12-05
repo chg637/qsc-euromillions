@@ -23,7 +23,7 @@ TODAY = "2026-11-20"
 N_SIM = "300"
 
 GAMES = {
-    "euromillions": dict(jackpot="95",
+    "euromillions": dict(jackpot="120",      # v4.6 : au-dessus du seuil de 100 M€, pour que le golden tire des grilles
                          csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
     "loto": dict(jackpot="5",
                  csv="loto_MASTER.csv", prizes="loto_PRIZES.csv"),

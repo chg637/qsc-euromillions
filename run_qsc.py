@@ -331,7 +331,7 @@ def build_html(R):
         f'<div class="k">somme {g["sum"]} · pairs {g["even"]}/5 · bas {g["low"]}/5 · impopularité {g["anti_share"]:.0f}e percentile · '
         f'joueurs attendus ×{g["rel_popularity"]:.2f} vs grille moyenne (mesuré ; modèle brut ×{g.get("rel_popularity_modele", g["rel_popularity"]):.2f}) · co-gagnants attendus au rang 1 : {g["cowinners"]:.3f} · '
         f'EV nette théorique {fmt_eur(g["ev_nette"])}</div></div>'
-        for g in R["grilles"]) or '<div class="card"><div class="k">Aucune grille ce run : budget annuel atteint.</div></div>'
+        for g in R["grilles"]) or f'<div class="card"><div class="k">Aucune grille ce run : {H.escape(R["mise"].get("motif_sans_grille") or "budget annuel atteint")}.</div></div>'
     c = R["registre"]["cumul"]
     rec = R["registre"]["rapproche"]
     rec_html = ("".join(f'<tr><td>{r["draw_date"]}</td><td>G{r["grid"]}</td><td class="mono">{r["nums"]} ★ {r["stars"]}</td>'
@@ -390,7 +390,7 @@ def build_html(R):
 
 def build_chat(R):
     g = "\n".join(f"G{x['id']} : {fmt_nums(x['nums'])} ★ {x['stars'][0]:02d} {x['stars'][1]:02d}  (joueurs attendus ×{x['rel_popularity']:.2f}, EV nette {x['ev_nette']:+.2f} €)" for x in R["grilles"]) \
-        or "Aucune grille ce run : budget annuel atteint."
+        or f"Aucune grille ce run : {R['mise'].get('motif_sans_grille') or 'budget annuel atteint'}."
     c = R["registre"]["cumul"]
     tp = c["taux_partage"]
     return (f"⚠️ {q.DISCLAIMER}\n\n"
@@ -483,7 +483,16 @@ def main():
     deja_ce_tirage = sum(1 for r in rows if r["draw_date"] == draw_iso)
     depense = cum_avant["depense_annee_eur"] - q.PRIX_GRILLE * deja_ce_tirage   # un re-run ne compte pas deux fois ses grilles
     n = q.n_grids(jp["meur"], plancher=a.n_grilles, depense_annee=depense)
-    regle_txt = f"1 grille, +1 à 100, 150 et 200 M€ ({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)"
+    regle_txt = (f"aucune grille sous {q.JACKPOT_MIN_MEUR:.0f} M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ "
+                 f"({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
+    motif = None
+    if n == 0:
+        if q.n_grids_regle(jp["meur"]) == 0 and not a.n_grilles:
+            motif = (f"jackpot de {jp['meur']:.0f} M€ sous le seuil de {q.JACKPOT_MIN_MEUR:.0f} M€ "
+                     + ("(règle de mise du 05/12/2026)" if jp.get("fiable") else
+                        "(règle de mise du 05/12/2026) — ATTENTION, jackpot estimé et non lu sur fdj.fr : à confirmer avec le montant officiel"))
+        else:
+            motif = "budget annuel atteint"
 
     # grilles : tirage uniforme dans l'univers impopulaire (A1)
     universe, gp_thr, n_total = q.impopular_universe()
@@ -535,7 +544,7 @@ def main():
     R = {"version": q.VERSION, "run_date": today.isoformat(), "draw_date": draw_iso, "draw_date_fr": draw_fr, "seed": seed,
          "dataset": fp, "jackpot": jp, "n_grilles": len(grids), "grilles_figees": len(figees),
          "n_grilles_regle_jackpot": q.n_grids_regle(jp["meur"]), "n_grilles_plancher": a.n_grilles or None,
-         "mise": {"regle": regle_txt, "budget_eur": q.BUDGET_EUR, "prix_grille": q.PRIX_GRILLE, "depense_annee_avant_run": round(depense, 2),
+         "mise": {"regle": regle_txt, "jackpot_min_meur": q.JACKPOT_MIN_MEUR, "motif_sans_grille": motif, "budget_eur": q.BUDGET_EUR, "prix_grille": q.PRIX_GRILLE, "depense_annee_avant_run": round(depense, 2),
                   "dont_autres_jeux": round(autre_depense, 2)},
          "selection": selection, "popularite": pop_info, "grilles": grids,
          "backtest": {"role": "diagnostic — ne pilote pas la sélection", "meta": meta, "numeros": slim(bt), "verdict": q.verdict(bt, meta),

@@ -1,5 +1,5 @@
 {
- "version": "4.1",
+ "version": "4.6",
  "run_date": "2026-11-20",
  "draw_date": "2026-11-20",
  "draw_date_fr": "vendredi 20/11/2026",
@@ -15,17 +15,19 @@
   "retard_tirages": 0
  },
  "jackpot": {
-  "meur": 95.0,
+  "meur": 120.0,
   "source": "fourni",
   "note": "montant officiel fourni au run",
   "fiable": true
  },
- "n_grilles": 1,
+ "n_grilles": 2,
  "grilles_figees": 0,
- "n_grilles_regle_jackpot": 1,
+ "n_grilles_regle_jackpot": 2,
  "n_grilles_plancher": null,
  "mise": {
-  "regle": "1 grille, +1 à 100, 150 et 200 M€ (1 pour 95 M€)",
+  "regle": "aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (2 pour 120 M€)",
+  "jackpot_min_meur": 100.0,
+  "motif_sans_grille": null,
   "budget_eur": 520.0,
   "prix_grille": 2.5,
   "depense_annee_avant_run": 0.0,
@@ -110,7 +112,7 @@
   "max_recouvrement": 2,
   "etoiles_quantile": 0.25,
   "popularite_source": "R7 — gagnants par rang (pool européen)",
-  "ventes_estimees": 30121507.215522986,
+  "ventes_estimees": 33331051.568625096,
   "ventes_source": "prévision par le jackpot et le jour (v4.5)",
   "ventes_dernier_tirage": 12191946.6849354,
   "plancher_pop_nums": 0.785,
@@ -239,8 +241,30 @@
    "anti_share": 93.7,
    "rel_popularity": 0.705,
    "rel_popularity_modele": 0.606,
-   "cowinners": 0.152,
-   "ev_nette": -1.4
+   "cowinners": 0.168,
+   "ev_nette": -1.24
+  },
+  {
+   "id": 2,
+   "nums": [
+    16,
+    33,
+    40,
+    41,
+    44
+   ],
+   "stars": [
+    3,
+    12
+   ],
+   "sum": 174,
+   "even": 3,
+   "low": 1,
+   "anti_share": 94.5,
+   "rel_popularity": 0.612,
+   "rel_popularity_modele": 0.552,
+   "cowinners": 0.146,
+   "ev_nette": -1.232
   }
  ],
  "backtest": {
@@ -400,9 +424,9 @@
    "gagnants_observes": 0,
    "gagnants_attendus": 0,
    "taux_partage": null,
-   "depense_euromillions_annee_eur": 2.5,
+   "depense_euromillions_annee_eur": 5.0,
    "depense_autres_jeux_eur": 0.0,
-   "depense_annee_eur": 2.5,
+   "depense_annee_eur": 5.0,
    "budget_eur": 520.0,
    "annee": 2026
   }
@@ -413,5 +437,5 @@
   "ok": true,
   "fails": []
  },
- "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.1 — tirage du vendredi 20/11/2026 · 1999 tirages · seed 20261120\nJackpot 95 M€ (fourni) → 1 grille(s) (1 grille, +1 à 100, 150 et 200 M€ (1 pour 95 M€))\n\nG1 : 16 25 45 47 49 ★ 06 10  (joueurs attendus ×0.70, EV nette -1.40 €)\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles du quart le moins joué. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.68) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1620 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 2.50 € dépensés en 2026 sur 520 € (dont 0.00 € au Loto).\nCumul : 0 numéros trouvés sur 0 grilles (attendu 0.0, écart +0.0 ± 0.0) · mise 0.00 €, gains 0.00 €.\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
+ "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.6 — tirage du vendredi 20/11/2026 · 1999 tirages · seed 20261120\nJackpot 120 M€ (fourni) → 2 grille(s) (aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (2 pour 120 M€))\n\nG1 : 16 25 45 47 49 ★ 06 10  (joueurs attendus ×0.70, EV nette -1.24 €)\nG2 : 16 33 40 41 44 ★ 03 12  (joueurs attendus ×0.61, EV nette -1.23 €)\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles du quart le moins joué. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.68) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1620 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 5.00 € dépensés en 2026 sur 520 € (dont 0.00 € au Loto).\nCumul : 0 numéros trouvés sur 0 grilles (attendu 0.0, écart +0.0 ± 0.0) · mise 0.00 €, gains 0.00 €.\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
 }
