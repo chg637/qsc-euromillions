@@ -44,11 +44,30 @@ def save_registre(path, rows):
         w.writeheader()
         for r in rows: w.writerow(r)
 
-def ventes_estimees(W):
-    """Grilles vendues sur le pool, estimées par les gagnants des rangs bas (moyenne de W_k / p_k
-       sur les rangs 2+0, 2+1, 1+2, 3+0 : chacun compte des centaines de milliers de gagnants)."""
+# v4.4 (audit du 05/12/2026) : chaque rang bas reçoit une part fixe des mises, donc montant × gagnants
+# est proportionnel aux ventes (parts stables à 0,05 % près entre rangs). FONDS_BAS_PAR_GRILLE est la
+# somme, sur les 8 rangs ci-dessous, de p_rang / moyenne(1 / montant) : calibrée sans connaître les
+# ventes, sur les 714 tirages de l'historique FDJ du 04/02/2020 au 04/12/2026 (0,388 à 0,401 par année).
+RANGS_FONDS = [(2, 0), (2, 1), (1, 2), (3, 0), (3, 1), (2, 2), (3, 2), (4, 0)]
+FONDS_BAS_PAR_GRILLE = 0.3951      # € redistribués à ces 8 rangs par grille vendue (règle depuis 02/2020)
+
+def ventes_par_fonds(W, montants):
+    """Grilles vendues = fonds des rangs bas (montant × gagnants) / fonds par grille. None si un montant manque."""
+    if not montants or not all(montants.get(k, 0) > 0 and W.get(k, 0) > 0 for k in RANGS_FONDS):
+        return None
+    return sum(montants[k] * W[k] for k in RANGS_FONDS) / FONDS_BAS_PAR_GRILLE
+
+def ventes_par_gagnants(W):
+    """Ancienne estimation (avant v4.4), gardée en repli quand les montants manquent : moyenne de
+       W_k / p_k sur les rangs 2+0, 2+1, 1+2, 3+0. Biaisée par la popularité des numéros tirés
+       (écart-type 9 % par rapport au fonds) : plus les numéros tirés sont joués, plus elle gonfle."""
     est = [W[k] / p_rank(*k) for k in [(2, 0), (2, 1), (1, 2), (3, 0)] if W.get(k, 0) > 0]
     return sum(est) / len(est) if est else None
+
+def ventes_estimees(W, montants=None):
+    """Grilles vendues sur le pool : par le fonds de gains si les montants sont connus, sinon repli."""
+    v = ventes_par_fonds(W, montants)
+    return v if v is not None else ventes_par_gagnants(W)
 
 def reconcile(rows, draws, prizes, prize_amounts):
     """Remplit numéros/étoiles trouvés, rang, gain réel et gagnants observés/attendus pour les grilles
@@ -75,9 +94,16 @@ def reconcile(rows, draws, prizes, prize_amounts):
             if not any(r is d for d in done):   # v4.1 : rang rempli après coup → annoncé quand même
                 done.append(r)
             if rg:
-                N = ventes_estimees(W)
+                N = ventes_estimees(W, prize_amounts.get(r["draw_date"]))
                 r["gagnants_rang"] = W.get((k, s), "")
                 r["gagnants_attendus_rang"] = round(N * p_rank(k, s), 1) if N else ""
+    # v4.4 : les gagnants attendus déjà inscrits l'ont été avec l'ancienne estimation des ventes, qui
+    # tirait le partage observé vers 1. Champ dérivé : recalculé par le fonds dès que les montants existent.
+    for r in rows:
+        if r["rang"] not in ("", 0, "0", None) and r["draw_date"] in prizes:
+            N = ventes_par_fonds(prizes[r["draw_date"]], prize_amounts.get(r["draw_date"]))
+            if N:
+                r["gagnants_attendus_rang"] = round(N * p_rank(int(r["match_nums"]), int(r["match_stars"])), 1)
     return done
 
 LOTO_PRIX = 2.20           # prix d'une grille Loto (budget commun, décision du 05/11/2026)
@@ -452,7 +478,7 @@ def main():
     # grilles : tirage uniforme dans l'univers impopulaire (A1)
     universe, gp_thr, n_total = q.impopular_universe()
     star_univ = q.star_universe(12)
-    ventes = ventes_estimees(prizes[max(prizes)]) if prizes else None
+    ventes = ventes_estimees(prizes[max(prizes)], amounts.get(max(prizes))) if prizes else None
     # v4.1 : les grilles déjà inscrites au registre pour ce tirage sont FIGÉES. Un re-run (jackpot
     # officiel, créneau de rattrapage) recalcule leurs indicateurs mais ne les retire jamais, même
     # si la table de popularité a bougé entre-temps ; il ne tire que les grilles supplémentaires.

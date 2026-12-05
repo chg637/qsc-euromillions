@@ -266,6 +266,27 @@ def run():
     t("FDJ : les 13 rangs sont couverts", len(pz) == 13)
     t("FDJ : gagnants au format attendu par popularité", len(P.prizes_from_api_item(it)) == 13)
 
+    # --- v4.4 : ventes par le fonds de gains (audit du 05/12/2026)
+    Wf = {(2, 0): 1661836, (2, 1): 727998, (1, 2): 160155, (3, 0): 109811, (3, 1): 48690, (2, 2): 30065, (3, 2): 1949, (4, 0): 2359}
+    Mf = {(2, 0): 4.2, (2, 1): 5.9, (1, 2): 8.6, (3, 0): 10.3, (3, 1): 12.5, (2, 2): 18.2, (3, 2): 80.1, (4, 0): 46.5}
+    nf = RQ.ventes_par_fonds(Wf, Mf)
+    t("v4.4 ventes par le fonds : tirage du 04/12/2026 ≈ 37 M de grilles", 35e6 < nf < 39e6)
+    t("v4.4 le fonds ne dépend pas de la popularité : moitié moins de gagnants payés le double = mêmes ventes",
+      abs(RQ.ventes_par_fonds({k: v // 2 for k, v in Wf.items()}, {k: 2 * v for k, v in Mf.items()}) / nf - 1) < 1e-4)
+    t("v4.4 montant manquant → None", RQ.ventes_par_fonds(Wf, {k: v for k, v in Mf.items() if k != (4, 0)}) is None)
+    t("v4.4 sans montants → repli sur l'ancienne estimation", RQ.ventes_estimees(Wf) == RQ.ventes_par_gagnants(Wf))
+    t("v4.4 avec montants → fonds", RQ.ventes_estimees(Wf, Mf) == nf)
+    r3 = [dict(base, draw_date="2026-12-04", nums="2-10-30-41-45", stars="1-2")]
+    RQ.reconcile(r3, [("2026-12-04", (2, 10, 16, 36, 50), (9, 10))], {"2026-12-04": Wf}, {"2026-12-04": Mf})
+    t("v4.4 rapprochement : gagnants attendus calculés sur les ventes du fonds",
+      r3[0]["rang"] == 13 and abs(float(r3[0]["gagnants_attendus_rang"]) - nf * RQ.p_rank(2, 0)) < 0.06)
+    r4 = [dict(r3[0], gagnants_attendus_rang="1.0")]
+    RQ.reconcile(r4, [("2026-12-04", (2, 10, 16, 36, 50), (9, 10))], {"2026-12-04": Wf}, {"2026-12-04": Mf})
+    t("v4.4 ligne déjà rapprochée : gagnants attendus recalculés par le fonds", r4[0]["gagnants_attendus_rang"] == r3[0]["gagnants_attendus_rang"])
+    r5 = [dict(r3[0], gagnants_attendus_rang="123.0")]
+    RQ.reconcile(r5, [("2026-12-04", (2, 10, 16, 36, 50), (9, 10))], {"2026-12-04": Wf}, {})
+    t("v4.4 sans montants, une ligne déjà rapprochée n'est pas touchée", r5[0]["gagnants_attendus_rang"] == "123.0")
+
     passed = sum(1 for _, ok in T if ok)
     for name, ok in T:
         print(("PASS" if ok else "FAIL"), name)
