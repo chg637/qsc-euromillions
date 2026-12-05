@@ -266,6 +266,64 @@ def run():
     t("FDJ : les 13 rangs sont couverts", len(pz) == 13)
     t("FDJ : gagnants au format attendu par popularité", len(P.prizes_from_api_item(it)) == 13)
 
+    # --- v4.3 : données périmées (l'API répond sans erreur mais en retard) → complément FDJ, cache fusionné
+    import json, shutil
+    t("v4.3 dernier tirage attendu : mercredi 02/12 → mardi 01/12", UM.dernier_tirage_attendu(date(2026, 12, 2)) == "2026-12-01")
+    t("v4.3 dernier tirage attendu : vendredi 04/12 (jour de tirage) → mardi 01/12", UM.dernier_tirage_attendu(date(2026, 12, 4)) == "2026-12-01")
+    t("v4.3 dernier tirage attendu : samedi 05/12 → vendredi 04/12", UM.dernier_tirage_attendu(date(2026, 12, 5)) == "2026-12-04")
+    def fdj_item(d_fr, boules, etoiles):
+        r = dict(row); r["date_de_tirage"] = d_fr
+        for i, b in enumerate(boules, 1): r[f"boule_{i}"] = str(b)
+        r["etoile_1"], r["etoile_2"] = str(etoiles[0]), str(etoiles[1])
+        return UM.fdj_rows_to_items([r])[2026][0]
+    ici = os.path.dirname(os.path.abspath(__file__))
+    gold = os.path.join(ici, "tests", "golden", "data")
+    dernier_gold = q.load_master(os.path.join(gold, "euromillions_MASTER.csv"))[-1][0]
+    d1 = date.fromisoformat(dernier_gold)
+    suivants = []
+    while len(suivants) < 2:
+        d1 = date.fromordinal(d1.toordinal() + 1)
+        if d1.weekday() in (1, 4): suivants.append(d1)
+    fr = lambda d: f"{d.day:02d}/{d.month:02d}/{d.year}"
+    nouveaux = [fdj_item(fr(suivants[0]), (2, 10, 16, 36, 50), (9, 10)), fdj_item(fr(suivants[1]), (4, 11, 23, 37, 49), (2, 7))]
+    ancien = fdj_item("06/01/2026", (1, 2, 3, 4, 5), (1, 2))        # tirage ancien, déjà en cache
+    appels = {"fdj": 0}
+    def faux_fdj():
+        appels["fdj"] += 1
+        return {suivants[0].year: nouveaux}
+    vrai_fetch, vrai_fdj, vraie_pause = UM.fetch_year, UM.fetch_fdj, UM.PAUSE_API
+    try:
+        UM.PAUSE_API = 0
+        UM.fetch_fdj = faux_fdj
+        UM.fetch_year = lambda year: []                              # l'API répond sans erreur, sans rien de neuf
+        with tempfile.TemporaryDirectory() as td:
+            csvp, prp, outp = os.path.join(td, "m.csv"), os.path.join(td, "p.csv"), os.path.join(td, "out")
+            shutil.copy(os.path.join(gold, "euromillions_MASTER.csv"), csvp)
+            shutil.copy(os.path.join(gold, "euromillions_PRIZES.csv"), prp)
+            os.makedirs(os.path.join(outp, "api_cache"))
+            cache = os.path.join(outp, "api_cache", f"{suivants[0].year}.json")
+            json.dump([ancien], open(cache, "w", encoding="utf-8"))
+            lendemain = date.fromordinal(suivants[1].toordinal() + 1)
+            UM.main(today=lendemain, argv=["--csv", csvp, "--prizes", prp, "--out", outp])
+            apres = q.load_master(csvp)
+            meta = json.load(open(os.path.join(outp, "api_meta.json"), encoding="utf-8"))
+            en_cache = {it["date"] for it in json.load(open(cache, encoding="utf-8"))}
+            t("v4.3 API périmée sans erreur → le complément FDJ est appelé", appels["fdj"] == 1)
+            t("v4.3 les tirages manquants sont ajoutés au CSV", apres[-1][0] == suivants[1].isoformat() and apres[-1][1] == (4, 11, 23, 37, 49))
+            t("v4.3 les gagnants par rang suivent", suivants[1].isoformat() in P.load_prizes(prp))
+            t("v4.3 méta : à jour, retard d'origine tracé", meta["a_jour"] is True and meta["perime_apres_api"] == dernier_gold
+              and meta["last_draw"]["date"] == suivants[1].isoformat())
+            t("v4.3 cache fusionné : l'ancien tirage n'est pas effacé", "2026-01-06" in en_cache and suivants[1].isoformat() in en_cache)
+            UM.main(today=lendemain, argv=["--csv", csvp, "--prizes", prp, "--out", outp])
+            t("v4.3 dataset à jour → FDJ n'est pas rappelé", appels["fdj"] == 1)
+            UM.fetch_fdj = lambda: (_ for _ in ()).throw(OSError("réseau"))
+            shutil.copy(os.path.join(gold, "euromillions_MASTER.csv"), csvp)
+            UM.main(today=lendemain, argv=["--csv", csvp, "--prizes", prp, "--out", outp])
+            meta2 = json.load(open(os.path.join(outp, "api_meta.json"), encoding="utf-8"))
+            t("v4.3 FDJ injoignable → pas d'exception, retard signalé", meta2["a_jour"] is False and q.load_master(csvp)[-1][0] == dernier_gold)
+    finally:
+        UM.fetch_year, UM.fetch_fdj, UM.PAUSE_API = vrai_fetch, vrai_fdj, vraie_pause
+
     passed = sum(1 for _, ok in T if ok)
     for name, ok in T:
         print(("PASS" if ok else "FAIL"), name)

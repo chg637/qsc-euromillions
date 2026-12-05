@@ -6,11 +6,17 @@ Alimente aussi euromillions_PRIZES.csv (gagnants par rang, append-only, pour la 
 et écrit output/api_meta.json (dernier tirage, jackpot du dernier tirage, gagnant ou non)
 pour l'estimation du prochain jackpot par run_qsc.py.
 
+v4.3 (audit du 05/12/2026) : le repli FDJ ne se déclenchait que sur une ERREUR de l'API. Or l'API
+peut répondre sans erreur avec des données figées (run du 02/12/2026 : dernier tirage API au 03/11,
+trois tirages manquants). Désormais, si après l'API le dernier tirage connu est antérieur au dernier
+tirage attendu, l'historique FDJ est interrogé en complément. Le cache des montants par rang n'est
+plus écrasé : il est fusionné par date, pour qu'une réponse périmée n'efface pas des tirages récents.
+
 Usage : python3 update_master.py [--csv euromillions_MASTER.csv] [--dry-run]
 Sortie : code 0 si OK (même sans nouveauté), 2 si l'API ET le repli FDJ sont injoignables, 3 si intégrité KO.
 """
 import argparse, csv, io, json, os, sys, time, urllib.request, urllib.error, zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import qsc_euromillions as q
 import popularite as P
 
@@ -20,6 +26,7 @@ API = "https://euromillions.api.pedromealha.dev/v1/draws?year={year}"
 # 02/2020) quand l'API pedromealha est injoignable (timeout, 429). Même source que le Loto.
 FDJ_ZIP = "https://www.sto.api.fdj.fr/anonymous/service-draw-info/v3/documentations/1a2b3c4d-9876-4562-b3fc-2c963f66afe6"
 # Rang FDJ → (numéros, étoiles) : 1=5+2, 2=5+1, 3=5+0, 4=4+2, 5=4+1, 6=3+2, 7=4+0, 8=2+2, 9=3+1, 10=3+0, 11=1+2, 12=2+1, 13=2+0
+PAUSE_API = 3   # secondes entre deux requêtes à l'API
 FDJ_RANKS = {1: (5, 2), 2: (5, 1), 3: (5, 0), 4: (4, 2), 5: (4, 1), 6: (3, 2), 7: (4, 0),
              8: (2, 2), 9: (3, 1), 10: (3, 0), 11: (1, 2), 12: (2, 1), 13: (2, 0)}
 
@@ -80,22 +87,77 @@ def fetch_fdj(retries=3):
                 time.sleep(5 * (i + 1)); continue
             raise
 
-def main():
+def dernier_tirage_attendu(today):
+    """Dernier tirage dont le résultat doit être connu : le jour de tirage le plus récent
+       strictement avant aujourd'hui (le tirage du jour même n'est publié que dans la nuit)."""
+    d = today - timedelta(days=1)
+    while d.weekday() not in q._G.draw_weekdays:
+        d -= timedelta(days=1)
+    return d.isoformat()
+
+def fusion_cache(path, items):
+    """v4.3 : écrit le cache annuel en FUSIONNANT par date avec l'existant (le nouvel item gagne).
+       Une réponse périmée ou partielle n'efface donc jamais un tirage déjà en cache."""
+    par_date = {}
+    if os.path.exists(path):
+        try:
+            for it in json.load(open(path, encoding="utf-8")):
+                par_date[it["date"]] = it
+        except Exception as e:
+            print(f"cache {path} illisible, réécrit : {e}", file=sys.stderr)
+    for it in items:
+        par_date[it["date"]] = it
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump([par_date[d] for d in sorted(par_date)], f, ensure_ascii=False)
+
+def meta_dernier(items):
+    """Méta du tirage le plus récent d'une liste d'items (jackpot du rang 1, gagnant ou non)."""
+    if not items:
+        return None
+    last = max(items, key=lambda x: x["date"])
+    jp = next((p for p in last.get("prizes", []) if p["matched_numbers"] == 5 and p["matched_stars"] == 2), None)
+    return {"date": last["date"], "has_winner": bool(last.get("has_winner")),
+            "jackpot_eur": jp["prize"] if jp else None,
+            "jackpot_winners": jp["winners"] if jp else None}
+
+def main(today=None, argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default="euromillions_MASTER.csv")
     ap.add_argument("--prizes", default="euromillions_PRIZES.csv")
     ap.add_argument("--out", default="output")
     ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
 
     draws = q.load_master(a.csv)
     known = {d[0]: d for d in draws}
     prizes = P.load_prizes(a.prizes); prizes_added = []
     last_year = int(draws[-1][0][:4])
-    this_year = date.today().year
 
+    today = today or date.today()
+    this_year = today.year
     added, api_last = [], None
     fdj, used_fdj = None, False
+
+    def ingest(items, year):
+        """Ajoute au dataset les tirages et les gagnants par rang absents ; met à jour cache et méta."""
+        nonlocal api_last
+        fusion_cache(os.path.join(a.out, "api_cache", f"{year}.json"), items)   # montants par rang pour le registre en euros
+        for it in items:
+            d = it["date"]
+            nums = tuple(sorted(int(x) for x in it["numbers"]))
+            stars = tuple(sorted(int(x) for x in it["stars"]))
+            if it.get("prizes") and d not in prizes:
+                prizes[d] = P.prizes_from_api_item(it); prizes_added.append(d)
+            if d in known:
+                if known[d][1] != nums or known[d][2] != stars:
+                    print(f"CONFLIT {d} : CSV {known[d][1:]} vs source {(nums, stars)} — CSV conservé", file=sys.stderr)
+                continue
+            known[d] = (d, nums, stars); added.append(d)
+        m = meta_dernier(items)
+        if m and (api_last is None or m["date"] >= api_last["date"]):
+            api_last = m
+
     for year in range(last_year, this_year + 1):
         try:
             items = fetch_year(year)
@@ -114,29 +176,26 @@ def main():
                 if not added and year == last_year:
                     sys.exit(2)
                 break
-        os.makedirs(os.path.join(a.out, "api_cache"), exist_ok=True)   # montants par rang pour le registre en euros
-        with open(os.path.join(a.out, "api_cache", f"{year}.json"), "w", encoding="utf-8") as f:
-            json.dump(items, f, ensure_ascii=False)
-        for it in items:
-            d = it["date"]
-            nums = tuple(sorted(int(x) for x in it["numbers"]))
-            stars = tuple(sorted(int(x) for x in it["stars"]))
-            if it.get("prizes") and d not in prizes:
-                prizes[d] = P.prizes_from_api_item(it); prizes_added.append(d)
-            if d in known:
-                if known[d][1] != nums or known[d][2] != stars:
-                    print(f"CONFLIT {d} : CSV {known[d][1:]} vs API {(nums, stars)} — CSV conservé", file=sys.stderr)
-                continue
-            known[d] = (d, nums, stars); added.append(d)
-        # méta du dernier tirage connu de l'API
-        items_sorted = sorted(items, key=lambda x: x["date"])
-        if items_sorted:
-            last = items_sorted[-1]
-            jp = next((p for p in last.get("prizes", []) if p["matched_numbers"] == 5 and p["matched_stars"] == 2), None)
-            api_last = {"date": last["date"], "has_winner": bool(last.get("has_winner")),
-                        "jackpot_eur": jp["prize"] if jp else None,
-                        "jackpot_winners": jp["winners"] if jp else None}
-        time.sleep(3)   # l'API renvoie 429 dès 3 requêtes rapprochées
+        ingest(items, year)
+        time.sleep(PAUSE_API)   # l'API renvoie 429 dès 3 requêtes rapprochées
+
+    # v4.3 : l'API a répondu, mais avec des données périmées → complément par l'historique FDJ.
+    attendu = dernier_tirage_attendu(today)
+    perime = None
+    if max(known) < attendu:
+        perime = max(known)
+        print(f"données périmées après l'API : dernier tirage connu {perime}, attendu {attendu} → complément FDJ", file=sys.stderr)
+        try:
+            if fdj is None:
+                fdj = fetch_fdj()
+            for year in range(int(perime[:4]), this_year + 1):
+                if fdj.get(year):
+                    ingest(fdj[year], year)
+            used_fdj = True
+        except Exception as e:
+            print(f"complément FDJ impossible : {e}", file=sys.stderr)
+        if max(known) < attendu:
+            print(f"toujours en retard après le complément FDJ : dernier connu {max(known)}, attendu {attendu}", file=sys.stderr)
 
     new_draws = sorted(known.values())
     ok, alerts = q.integrity_check(new_draws)
@@ -153,7 +212,8 @@ def main():
     print(f"gagnants par rang : {len(prizes_added)} ligne(s) ajoutée(s), {len(prizes)} au total")
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "api_meta.json"), "w", encoding="utf-8") as f:
-        json.dump({"fetched_at": date.today().isoformat(), "added": added, "last_draw": api_last,
+        json.dump({"fetched_at": today.isoformat(), "added": added, "last_draw": api_last,
+                   "attendu": attendu, "perime_apres_api": perime, "a_jour": max(known) >= attendu,
                    "fingerprint": q.dataset_fingerprint(new_draws, "csv+fdj" if used_fdj else "csv+api")}, f, ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
