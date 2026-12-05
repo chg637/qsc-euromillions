@@ -213,6 +213,40 @@ def run():
       and q.n_grids(150, depense_annee=RQ.cumul(rows_b, 2026, autre_depense=517.5)["depense_annee_eur"]) == 0)
 
 
+    # --- v4.5 : chiffres affichés (audit du 05/12/2026)
+    t("v4.5 ventes prévues : vendredi 130 M€ ≈ 35 M de grilles", 33e6 < RQ.ventes_prevues(130, 4) < 37e6)
+    t("v4.5 ventes prévues : mardi 17 M€ ≈ 17 M de grilles", 15e6 < RQ.ventes_prevues(17, 1) < 18e6)
+    t("v4.5 ventes prévues : croissantes avec le jackpot, plus fortes le vendredi",
+      RQ.ventes_prevues(200, 1) > RQ.ventes_prevues(100, 1) and RQ.ventes_prevues(100, 4) > RQ.ventes_prevues(100, 1))
+    q.set_popularity(None)
+    g_bas = (41, 43, 44, 46, 48)
+    t("v4.5 popularité mesurée : plancher appliqué aux numéros", abs(q.popularite_mesuree(g_bas) - q.PLANCHER_POP_NUMS) < 1e-12
+      and q.relative_popularity(g_bas) < q.PLANCHER_POP_NUMS)
+    t("v4.5 popularité mesurée : au-dessus du plancher, produit inchangé",
+      abs(q.popularite_mesuree((3, 7, 12, 19, 27)) - q.relative_popularity((3, 7, 12, 19, 27))) < 1e-12)
+    t("v4.5 popularité mesurée : paire d'étoiles directe prioritaire",
+      abs(q.popularite_mesuree(g_bas, (10, 12), {(10, 12): 0.732}) - q.PLANCHER_POP_NUMS * 0.732) < 1e-12)
+    t("v4.5 popularité mesurée : repli sur le produit des étoiles",
+      abs(q.popularite_mesuree(g_bas, (12, 10)) - q.PLANCHER_POP_NUMS * q.star_popularity(10) * q.star_popularity(12)) < 1e-12)
+    pz_d, dr_d = {}, []
+    paires66 = list(itertools.combinations(range(1, 13), 2))
+    for i in range(3 * 66):
+        d_ = date.fromordinal(date(2017, 1, 3).toordinal() + i).isoformat()
+        pa = paires66[i % 66]; dr_d.append((d_, (1, 2, 3, 4, 5), pa))
+        deux = 20000 if 12 not in pa else 10000          # les paires contenant le 12 sont deux fois moins jouées
+        pz_d[d_] = {(2, 0): 900000, (2, 1): 400000, (2, 2): deux}
+    pdm = P.paires_etoiles_directes(pz_d, dr_d, 12, q.star_pool)
+    t("v4.5 étoiles directes : 66 paires, moyenne 1", len(pdm) == 66 and abs(sum(pdm.values()) / 66 - 1) < 1e-9)
+    t("v4.5 étoiles directes : une paire moins jouée ressort plus basse", 0.45 < pdm[(11, 12)] / pdm[(1, 2)] < 0.55)
+    t("v4.5 étoiles directes : historique incomplet → {} (repli sur le produit)", P.paires_etoiles_directes(pz_d, dr_d[:100], 12, q.star_pool) == {})
+    rng5 = random.Random(5)
+    faux = [("x", tuple(sorted(rng5.sample(range(1, 51), 5))), (1, 2)) for _ in range(2000)]
+    c_, p_ = q.chi2_uniformity(faux)
+    brut = sum((sum(1 for _, n_, _ in faux if x in n_) - 200) ** 2 / 200 for x in range(1, 51))
+    t("v4.5 χ² : facteur 49/45 du tirage sans remise appliqué", abs(c_ - brut * 49 / 45) < 1e-9 and 0 <= p_ <= 1)
+    t("v4.5 lexique : « numéros chauds » bloqué", not q.checklist(html + " numéros chauds", chat, fp, 20260908)[0])
+    t("v4.5 lexique : l'alerte « dataset en retard » reste permise", q.checklist(html + " dataset en retard de 2 tirage(s)", chat, fp, 20260908)[0])
+
     # ---- v4.1 : fiabilité du run (revue du 11/11/2026)
     bloc = lambda montant, d, cle: ('{\\"gameExternalId\\":\\"x\\",\\"formattedDate\\":\\"Vendredi\\",\\"amount\\":\\"%s millions €\\",'
                                     '\\"type\\":\\"1\\",\\"%s\\":false,\\"prefix\\":\\"Minimum\\",\\"date\\":\\"%sT21:45:00.000+01:00\\"}' % (montant, cle, d))

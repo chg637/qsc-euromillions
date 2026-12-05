@@ -282,6 +282,28 @@ def relative_popularity(nums, stars=None):
         for s in stars: p *= star_popularity(s)
     return p
 
+# v4.5 (audit du 05/12/2026) : le produit des popularités surestime l'effet dans le bas de l'échelle.
+# Mesurée sur les grilles portant exactement les 5 numéros tirés (2014-2026, scores hors échantillon),
+# la popularité des 10 % de combinaisons les moins jouées vaut 0,785 [IC95 0,734 ; 0,830], contre 0,70
+# prédit, et reste entre 0,78 et 0,80 du quantile 2 % au quantile 30 % : les grilles tirées au hasard
+# par la machine diluent les préférences humaines. Le produit est donc borné par ce plancher pour
+# l'AFFICHAGE (joueurs attendus, co-gagnants, EV). L'univers et le tirage des grilles n'en dépendent pas.
+PLANCHER_POP_NUMS = 0.785
+
+def popularite_mesuree(nums, stars=None, paires_directes=None):
+    """Joueurs attendus sur la grille, par rapport à une grille uniforme, tels que les données les
+       mesurent : produit des popularités des numéros borné par le plancher, multiplié par la popularité
+       de la paire d'étoiles mesurée directement (repli : produit des deux étoiles)."""
+    pn = 1.0
+    for n in nums: pn *= popularity(n)
+    pn = max(pn, PLANCHER_POP_NUMS)
+    if not stars:
+        return pn
+    key = tuple(sorted(stars))
+    if paires_directes and key in paires_directes:
+        return pn * paires_directes[key]
+    return pn * star_popularity(key[0]) * star_popularity(key[1])
+
 def expected_cowinners(nums, stars=None, n_tickets=25_000_000):
     """Co-gagnants attendus au rang 1 si la grille gagne (descriptif, table en vigueur).
        Normalisé et étoiles incluses quand elles sont fournies."""
@@ -489,6 +511,10 @@ def chi2_uniformity(draws):
     for _, n, _ in draws: c.update(n)
     exp = len(draws)*5/50
     chi2 = sum((c.get(x, 0)-exp)**2/exp for x in ALL_NUMS)
+    # v4.5 : 5 numéros tirés SANS remise parmi 50 → sous H0 la statistique brute a pour moyenne 45,
+    # pas 49. Le facteur (N-1)/(N-k) = 49/45 la ramène à un χ² à 49 ddl (p 0,15 au lieu de 0,28 sur
+    # 2 001 tirages, vérifié par 20 000 simulations).
+    chi2 *= (_G.n_pool - 1) / (_G.n_pool - _G.k_pick)
     dof = 49
     z = ((chi2/dof)**(1/3) - (1-2/(9*dof))) / math.sqrt(2/(9*dof))
     p = 1 - 0.5*(1+math.erf(z/math.sqrt(2)))
@@ -506,7 +532,8 @@ def next_draw_date(today):
 # ---------------------------------------------------------------- CHECKLIST
 
 FORBIDDEN = ["prometteur", "tendance favorable", "momentum favorable", "numéro gagnant",
-             "va sortir", "bonne chance"]
+             "va sortir", "bonne chance",
+             "numéro chaud", "numéros chauds", "numéro froid", "numéros froids", "numéro en retard", "numéros en retard"]
 DISCLAIMER = ("Claude ne prédit pas les tirages. Le hasard est sans mémoire. "
               "Aucune analyse ne garantit un gain. EV nette structurellement négative "
               "(de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). "
