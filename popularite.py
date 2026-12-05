@@ -155,6 +155,27 @@ def fit_stars(prizes, draws, pool=12, star_pool_fn=None):
     se = {s: sigma / math.sqrt(max(1, cnt[s - 1])) / SLOPE_STARS for s in range(1, pool + 1)}
     return {"rho": rho, "se": se, "n_draws": len(y), "sigma_resid": sigma, "pool": pool}
 
+def paires_etoiles_directes(prizes, draws, pool=12, star_pool_fn=None, min_obs=3):
+    """v4.5 : popularité de chaque paire d'étoiles mesurée sans modèle. Parmi les grilles ayant au
+       moins 2 numéros, la part de celles qui ont LES DEUX étoiles tirées est la probabilité qu'une
+       grille porte cette paire ; multipliée par C(pool,2), c'est sa popularité (1 = paire moyenne).
+       Retourne {(a, b): popularité}, moyenne ramenée à 1, ou {} si une paire a moins de min_obs tirages."""
+    n_paires = pool * (pool - 1) // 2
+    by_date = {d: stars for d, _, stars in draws}
+    obs = {}
+    for d, W in prizes.items():
+        if d not in by_date or (star_pool_fn is not None and star_pool_fn(d) != pool):
+            continue
+        n = [sum(W.get((k, s), 0) for k in (2, 3, 4, 5)) for s in (0, 1, 2)]
+        if (2, 0) not in W or sum(n) < 10_000:
+            continue
+        obs.setdefault(tuple(sorted(by_date[d])), []).append(n_paires * n[2] / sum(n))
+    if len(obs) < n_paires or min(len(v) for v in obs.values()) < min_obs:
+        return {}
+    moy = {p: sum(v) / len(v) for p, v in obs.items()}
+    m = sum(moy.values()) / len(moy)
+    return {p: v / m for p, v in moy.items()}
+
 def estimate(prizes_path, draws, star_pool_fn=None):
     """Point d'entrée du pipeline. Retourne une table de popularité prête pour qsc.set_popularity :
        {"source", "nums": {n: ρ}, "stars": {s: ρ}, "meta": {...}}. Dégrade vers None (proxy) si

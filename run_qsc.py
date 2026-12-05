@@ -251,6 +251,16 @@ def estimate_jackpot(api_meta, override, use_fdj=True, draw_iso=None, retard=0):
     return {"meur": 17.0, "source": "estimation", "fiable": False,
             "note": f"fdj.fr : {raison}. Jackpot remis à ~17 M€ après un gagnant (ou API muette)"}
 
+# v4.5 : les ventes du tirage À VENIR se prévoient par son jackpot et son jour, pas par les ventes du
+# tirage précédent (run du 04/12/2026 : 16 M repris d'un mardi à 46 M€ pour un vendredi à 130 M€, où
+# 35 M sont attendus). Ajusté sur 392 tirages de 2023 à 2026, ventes mesurées par le fonds de gains :
+# R² 0,88, écart-type résiduel 10 %.
+VENTES_COEF = (16.554, 0.00405, 0.282)      # log(ventes) = a + b × jackpot en M€ + c × vendredi
+
+def ventes_prevues(jackpot_meur, weekday):
+    a, b, c = VENTES_COEF
+    return math.exp(a + b * float(jackpot_meur) + c * (1 if weekday == 4 else 0))
+
 def ev_grille(jackpot_meur, rel_pop, ventes=23_000_000, ev_rangs_bas=0.47):
     """EV nette théorique d'une grille : rang 1 avec partage Poisson (λ = N·p₁·ρ) + rangs 2-13 (≈0,47 €)."""
     lam = ventes * P_RANG1 * rel_pop
@@ -319,7 +329,7 @@ def build_html(R):
         f'<div class="card"><div class="k">G{g["id"]} · tirage uniforme dans l&rsquo;univers impopulaire</div>'
         f'<div class="nums">{fmt_nums(g["nums"])} <b>★ {g["stars"][0]:02d} {g["stars"][1]:02d}</b></div>'
         f'<div class="k">somme {g["sum"]} · pairs {g["even"]}/5 · bas {g["low"]}/5 · impopularité {g["anti_share"]:.0f}e percentile · '
-        f'joueurs attendus ×{g["rel_popularity"]:.2f} vs grille moyenne · co-gagnants attendus au rang 1 : {g["cowinners"]:.3f} · '
+        f'joueurs attendus ×{g["rel_popularity"]:.2f} vs grille moyenne (mesuré ; modèle brut ×{g.get("rel_popularity_modele", g["rel_popularity"]):.2f}) · co-gagnants attendus au rang 1 : {g["cowinners"]:.3f} · '
         f'EV nette théorique {fmt_eur(g["ev_nette"])}</div></div>'
         for g in R["grilles"]) or '<div class="card"><div class="k">Aucune grille ce run : budget annuel atteint.</div></div>'
     c = R["registre"]["cumul"]
@@ -373,7 +383,7 @@ def build_html(R):
 </div>
 
 <h2>Lexique</h2>
-<p class="k"><b>Univers impopulaire</b> : les 10 % de grilles les moins jouées d'après la table de popularité estimée sur les gagnants par rang (R7). <b>Impopularité (percentile)</b> : part des 2 118 760 grilles plus jouées que celle-ci, moins les pénalités de forme. <b>Joueurs attendus ×k</b> : facteur multiplicatif du nombre de joueurs sur cette grille par rapport à un joueur uniforme (étoiles incluses). <b>EV nette théorique</b> : espérance de gain d'une grille (rang 1 avec partage Poisson aux ventes médianes, rangs 2-13 aux montants moyens) moins son prix ; toujours négative. <b>Partage observé</b> : sur les rangs atteints par les grilles jouées, gagnants réels divisés par les gagnants attendus si tout le monde jouait au hasard ; c'est la seule mesure du levier anti-partage. <b>Écart backtesté</b> : matches moyens du top-5 d'un modèle moins 0,50 ; <b>p corrigé</b> : probabilité, sous pur hasard, qu'au moins un des modèles atteigne cet écart (max-statistic).</p>
+<p class="k"><b>Univers impopulaire</b> : les 10 % de grilles les moins jouées d'après la table de popularité estimée sur les gagnants par rang (R7). <b>Impopularité (percentile)</b> : part des 2 118 760 grilles plus jouées que celle-ci, moins les pénalités de forme. <b>Joueurs attendus ×k</b> : nombre de joueurs sur cette grille par rapport à une grille uniforme, tel que les données le mesurent : produit des popularités des numéros, borné par le plancher observé sur les grilles les moins jouées (×{q.PLANCHER_POP_NUMS:.3f}), multiplié par la popularité de la paire d'étoiles mesurée directement. Le « modèle brut » est le produit sans plancher, qui surestime l'effet. <b>EV nette théorique</b> : espérance de gain d'une grille (rang 1 avec partage Poisson aux ventes prévues pour ce jackpot et ce jour, soit {R['selection']['ventes_estimees']/1e6:.1f} M de grilles ; rangs 2-13 aux montants moyens) moins son prix ; toujours négative. <b>Partage observé</b> : sur les rangs atteints par les grilles jouées, gagnants réels divisés par les gagnants attendus si tout le monde jouait au hasard ; c'est la seule mesure du levier anti-partage. <b>Écart backtesté</b> : matches moyens du top-5 d'un modèle moins 0,50 ; <b>p corrigé</b> : probabilité, sous pur hasard, qu'au moins un des modèles atteigne cet écart (max-statistic).</p>
 <div class="warn">⚠️ {q.DISCLAIMER}</div>
 <div class="foot">QSC v{q.VERSION} · généré par GitHub Actions · source données : API pedromealha + CSV maître · jackpot : {jp['source']} · checklist : {'OK' if chk['ok'] else 'KO — ' + '; '.join(chk['fails'])}</div>
 </body></html>"""
@@ -478,7 +488,9 @@ def main():
     # grilles : tirage uniforme dans l'univers impopulaire (A1)
     universe, gp_thr, n_total = q.impopular_universe()
     star_univ = q.star_universe(12)
-    ventes = ventes_estimees(prizes[max(prizes)], amounts.get(max(prizes))) if prizes else None
+    ventes_dernier = ventes_estimees(prizes[max(prizes)], amounts.get(max(prizes))) if prizes else None
+    ventes = ventes_prevues(jp["meur"], draw_date.weekday())          # v4.5 : prévision pour CE tirage
+    paires_directes = P.paires_etoiles_directes(prizes, draws, 12, q.star_pool)
     # v4.1 : les grilles déjà inscrites au registre pour ce tirage sont FIGÉES. Un re-run (jackpot
     # officiel, créneau de rattrapage) recalcule leurs indicateurs mais ne les retire jamais, même
     # si la table de popularité a bougé entre-temps ; il ne tire que les grilles supplémentaires.
@@ -491,19 +503,22 @@ def main():
             paires.append((g, stars))
     grids = []
     for i, (g, stars) in enumerate(paires):
-        rp = q.relative_popularity(g, stars)
+        rp_modele = q.relative_popularity(g, stars)
+        rp = q.popularite_mesuree(g, stars, paires_directes)          # v4.5 : plancher mesuré + étoiles directes
         grids.append({"id": i+1, "nums": list(g), "stars": list(stars),
                       "sum": sum(g), "even": sum(1 for x in g if x % 2 == 0), "low": sum(1 for x in g if x <= 25),
                       "anti_share": round(q.anti_share_score(g, stars), 1),
-                      "rel_popularity": round(rp, 3),
-                      "cowinners": round(q.expected_cowinners(g, stars, n_tickets=ventes or 25_000_000), 3),
-                      "ev_nette": round(ev_grille(jp["meur"], rp, ventes=ventes or 23_000_000), 3)})
+                      "rel_popularity": round(rp, 3), "rel_popularity_modele": round(rp_modele, 3),
+                      "cowinners": round(ventes * P_RANG1 * rp, 3),
+                      "ev_nette": round(ev_grille(jp["meur"], rp, ventes=ventes), 3)})
     selection = {"regle": "univers = décile le moins populaire des C(50,5) (table R7) hors motifs pénalisés ; "
                           "tirage uniforme par seed à l'intérieur, recouvrement ≤ 2 numéros, paires d'étoiles distinctes",
                  "quantile": q.IMPOP_QUANTILE, "univers_grilles": len(universe), "total_grilles": n_total,
                  "seuil_gp": round(gp_thr, 4), "etoiles_univers": [list(p) for p in star_univ],
                  "max_recouvrement": 2, "etoiles_quantile": q.STAR_QUANTILE, "popularite_source": q.POP["source"],
-                 "ventes_estimees": ventes}
+                 "ventes_estimees": ventes, "ventes_source": "prévision par le jackpot et le jour (v4.5)",
+                 "ventes_dernier_tirage": ventes_dernier, "plancher_pop_nums": q.PLANCHER_POP_NUMS,
+                 "etoiles_mesure_directe": bool(paires_directes)}
 
     # registre : ajout des grilles du jour (idempotent, par (tirage, n° de grille))
     deja = {(r["draw_date"], str(r["grid"])) for r in rows}
