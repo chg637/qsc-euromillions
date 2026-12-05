@@ -101,7 +101,7 @@ def run():
     t("R7 estimate : fichier absent → None", P.estimate("/nonexistent.csv", synth_draws) is None)
 
     # --- nombre de grilles
-    for j, expected in [(17,1),(89.6,1),(99.9,1),(100,2),(130,2),(150,3),(199,3),(200,4),(250,4)]:
+    for j, expected in [(17,0),(89.6,0),(99.9,0),(100,2),(130,2),(150,3),(199,3),(200,4),(250,4)]:   # v4.6 : rien sous 100 M€
         t(f"n_grids({j})={expected}", q.n_grids(j) == expected)
 
     # --- intégrité
@@ -176,12 +176,16 @@ def run():
     # --- A2 nombre de grilles / plancher / budget
     t("A2 plancher relève 1 -> 3", q.n_grids(37.6, plancher=3) == 3)
     t("A2 plancher ne réduit jamais", q.n_grids(220, plancher=2) == 4)
-    t("A2 plancher None toléré", q.n_grids(37.6, plancher=None) == 1)
+    t("A2 plancher None toléré", q.n_grids(37.6, plancher=None) == 0)
+    t("v4.6 seuil : la règle seule ne joue pas sous 100 M€", q.n_grids_regle(99.9) == 0 and q.n_grids_regle(100) == 2)
+    t("v4.6 seuil : une demande explicite (plancher) joue quand même sous 100 M€", q.n_grids(46, plancher=1) == 1)
+    t("v4.6 seuil : propre à l'EuroMillions, le Loto garde sa règle", __import__("qsc_games").LOTO.jackpot_min_meur is None
+      and __import__("qsc_games").EUROMILLIONS.jackpot_min_meur == 100.0)
     t("A2 budget : reste 1 grille", q.n_grids(250, depense_annee=517.5) == 1)
     t("A2 budget atteint → 0 grille", q.n_grids(250, depense_annee=520.0) == 0)
     t("A2 budget dépassé → 0 grille", q.n_grids(100, depense_annee=600.0) == 0)
     t("A2 budget : 2 grilles à 100 M€ si reste ≥ 5 €", q.n_grids(100, depense_annee=515.0) == 2)
-    t("A2 constantes", q.BUDGET_EUR == 520.0 and q.PRIX_GRILLE == 2.5 and q.PALIERS_MEUR == (100, 150, 200))
+    t("A2 constantes", q.BUDGET_EUR == 520.0 and q.PRIX_GRILLE == 2.5 and q.PALIERS_MEUR == (100, 150, 200) and q.JACKPOT_MIN_MEUR == 100.0)
 
     # --- calendrier / seed
     t("next_draw vendredi 2026-09-04 -> lui-même", q.next_draw_date(date(2026,9,4)) == date(2026,9,4))

@@ -38,10 +38,11 @@ from qsc_core import (dataset_fingerprint, overlap, popularity_proxy_uk, _normal
 import qsc_games
 from qsc_games import EUROMILLIONS as _G
 
-VERSION = "4.1"   # 11/11/2026 : fiabilité du run (fraîcheur, jackpot, grilles figées) ; méthode inchangée
+VERSION = "4.6"   # 05/12/2026 : mise à partir de 100 M€ ; ventes par le fonds, chiffres affichés mesurés ; tirage des grilles inchangé
 PRIX_GRILLE = _G.prix_grille
 BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR     # plafond annuel de mise, décision du 05/11/2026
-PALIERS_MEUR = qsc_games.PALIERS_MEUR        # 1 grille, +1 à chaque palier franchi
+PALIERS_MEUR = qsc_games.PALIERS_MEUR        # +1 grille à chaque palier franchi
+JACKPOT_MIN_MEUR = _G.jackpot_min_meur       # v4.6 : aucune grille sous ce jackpot (décision du 05/12/2026)
 ALL_NUMS = list(range(1, _G.n_pool + 1))
 ALL_STARS = list(range(1, _G.bonus_pool + 1))
 BASELINE = _G.k_pick * _G.k_pick / _G.n_pool   # E[matches numéros] hypergéométrique = 0.5
@@ -492,12 +493,16 @@ def draw_grids(seed, n, universe=None, star_univ=None, max_ov=2):
     return out
 
 def n_grids_regle(jackpot_meur):
-    """A2 : 1 grille, +1 par palier franchi (PALIERS_MEUR)."""
+    """v4.6 : aucune grille sous JACKPOT_MIN_MEUR ; au-delà, 1 grille +1 par palier franchi
+       (PALIERS_MEUR), soit 2 à 100 M€, 3 à 150 M€, 4 à 200 M€."""
+    if JACKPOT_MIN_MEUR is not None and jackpot_meur < JACKPOT_MIN_MEUR:
+        return 0
     return _core.n_grids_regle(jackpot_meur, PALIERS_MEUR)
 
 def n_grids(jackpot_meur, plancher=0, depense_annee=0.0, budget=None, prix=None):
     """Nombre de grilles du run : max(règle jackpot, plancher), borné par le budget restant
-       de l'année (0 si le budget est atteint : le livrable est publié sans grille)."""
+       de l'année (0 si le budget est atteint ou si le jackpot est sous le seuil : le livrable est
+       publié sans grille). Le plancher (input n_grilles) reste la voie d'une demande explicite."""
     budget = BUDGET_EUR if budget is None else budget
     prix = PRIX_GRILLE if prix is None else prix
     regle = max(n_grids_regle(jackpot_meur), int(plancher or 0))
