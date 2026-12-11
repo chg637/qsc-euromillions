@@ -38,7 +38,7 @@ Part du jackpot reçue si la grille gagne, E[1/(1+K)] avec K les autres gagnants
 
 Popularité moyenne d'une grille (1 = grille moyenne) : moteur 0,521 en produit brut, 0,608 avec le plancher d'affichage (v4.5), contre 1,009 pour une grille aléatoire. Le plancher, mesuré en v4.5, empêche de surestimer l'avantage.
 
-Ce gain porte sur la part du jackpot, jamais sur la probabilité de gagner. Il ne s'applique qu'à l'événement « la grille gagne le jackpot » (1 chance sur 139 838 160). Les ventes par tirage sont une hypothèse (sensibilité ci-dessus) ; les chiffres exacts viendront du chantier 1.
+Ce gain porte sur la part du jackpot, jamais sur la probabilité de gagner. Il ne s'applique qu'à l'événement « la grille gagne le jackpot » (1 chance sur 139 838 160). Les ventes par tirage sont une hypothèse (sensibilité ci-dessus). Précision apportée après relecture : elles se déduisent des gagnants (N ≈ W2 / 0,0670), médiane 22 M de grilles en 2026 et 30 à 41 M après 8 reports ou plus ; 25 M est donc le bon ordre de grandeur. La popularité du bas de l'échelle est aussi probablement plus proche de 0,85 que des valeurs ci-dessus (chantier 1, section « Corrections après relecture »), ce qui ramène le gain à environ +2,8 % à 25 M.
 
 ## Mesuré
 
