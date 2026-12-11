@@ -49,6 +49,12 @@ Lecture :
 
 Si la décision préfère éliminer toute dépendance à R7 pour les étoiles, l'option 2 (hasard pur) coûte 0,014 € par grille et supprime le biais.
 
+## Réserves après relecture du statisticien
+
+- Les popularités « mesurées » par option n'ont pas d'intervalle : elles reposent sur environ 8 tirages par paire (près de 520 tirages à 12 étoiles pour 66 paires), et le classement des paires est établi sur les mêmes données (biais de sélection en échantillon). Le fait que l'option 3c soit « pire que le hasard » en est le symptôme.
+- Les écarts entre options en euros (0,004 à 0,014 € par grille) sont du même ordre que l'incertitude de la popularité d'étoile (pente de calibration 0,84). Ils servent à comparer les options entre elles, pas à annoncer un gain.
+- Cela ne change pas la recommandation : l'option 1 reste la plus simple, et son coût est négligeable même si l'avantage des étoiles était nul.
+
 ## Mesuré, simulé, supposé
 
 - **Mesuré :** popularité des paires, corrélation 0,83 avec R7.
