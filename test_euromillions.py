@@ -43,7 +43,9 @@ def run():
     t("univers : grille anniversaires exclue", (3, 7, 12, 19, 27) not in set(U))
     t("univers : cache", q.impopular_universe() is q.impopular_universe())
     SU = q.star_universe(12)
-    t("R8 étoiles : univers = quart des 66 paires (17)", len(SU) == 17)
+    t("R8 étoiles : univers = moitié des 66 paires (33)", len(SU) == 33 and q.STAR_QUANTILE == 0.50)
+    t("audit ch.2 : aucune étoile n'est dans plus de 40 % des tirages d'un run (calcul exact)",
+      max(sum(1 for p in SU if s in p) for s in q.ALL_STARS) / len(SU) <= 0.40)
     t("R8 étoiles : trié popularité croissante", all(q.star_popularity(SU[i][0])*q.star_popularity(SU[i][1]) <= q.star_popularity(SU[i+1][0])*q.star_popularity(SU[i+1][1]) + 1e-12 for i in range(len(SU)-1)))
     t("R8 étoiles (proxy) : 8-12 en tête", SU[0] == (8, 9) or set(SU[0]) <= set(range(8, 13)))
     t("étoiles : univers pool 9 non vide", len(q.star_universe(9)) >= 3)
@@ -65,7 +67,7 @@ def run():
            "stars": {s: (2.0 if s >= 8 else 1.0) for s in q.ALL_STARS}}
     q.set_popularity(inv)
     t("R7 table inversée : 41-50 sortent de l'univers", all(not any(n > 40 for n in g) for g in q.impopular_universe()[0][:3000]))
-    t("R7 table inversée : étoiles 8-12 hors univers", all(max(p) < 8 for p in q.star_universe(12)))
+    t("R7 table inversée : les 21 paires d'étoiles 1-7 passent en tête de l'univers", all(max(p) < 8 for p in q.star_universe(12)[:21]))
     try:
         q.set_popularity({"source": "x", "nums": {1: 1.0}, "stars": {}}); bad = False
     except ValueError:

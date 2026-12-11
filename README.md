@@ -29,6 +29,7 @@ python3 qsc.py test                       # tests des deux jeux + golden
 | `test_euromillions.py` | Tests unitaires (`python3 test_euromillions.py`). |
 | `tools/validation_r7.py` | Hors pipeline (numpy) : validation de R7 hors échantillon (R², pente de calibration, stabilité, linéarisation, combinaison tirée, étoiles). Rejeu : `python3 tools/validation_r7.py` ; rapport dans `docs/audit-2026-12/chantier1_calibration_r7.md`. |
 | `tools/check_r7_bornes.py`, `tools/r7_bornes.json` | CI (`.github/workflows/r7-validation.yml`, chaque PR) : rejoue `validation_r7.py` et échoue si la pente de calibration ou le R² hors échantillon sortent des bornes mesurées. Stdlib, numpy installé par le workflow. |
+| `tools/simulation_partage.py` | Hors pipeline (stdlib) : Monte-Carlo du partage du jackpot, 5 000 tirages simulés, graine fixée. Rejeu : `python3 tools/simulation_partage.py` ; résultats dans `docs/audit-2026-12/`. |
 | `tools/calibration_r7.py` | Hors pipeline (numpy) : calibration des pentes de `popularite.py` et contrôle croisé. |
 | `update_master.py` | Refresh append-only du CSV depuis l'API, refus d'écrire si l'intégrité casse, alimente `euromillions_PRIZES.csv`, conserve les réponses annuelles dans `output/api_cache/` (montants par rang), écrit `output/api_meta.json`. |
 | `run_qsc.py` | Pipeline complet : jackpot officiel lu sur fdj.fr (repli estimation API), registre rapproché en euros, tirage des grilles → `output/latest.json`, `output/latest.html`, `output/registre.csv`, `output/history/<date>.json`. |
