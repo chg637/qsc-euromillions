@@ -76,7 +76,7 @@ Après la restitution texte, publie **systématiquement** un artefact avec l'out
 - **Partage observé** : sur les rangs atteints par les grilles jouées, gagnants réels / gagnants attendus sous jeu uniforme. C'est la seule mesure du levier anti-partage ; il faut des dizaines de rangs atteints pour qu'elle dise quelque chose.
 - **Budget** : 520 € par an tous jeux confondus (décision du 05/11/2026). Le pipeline publie sans grille une fois le budget atteint.
 - **Rangs (règle 2017+)** : 1 = 5+Chance, 2 = 5, 3 = 4+C, 4 = 4, 5 = 3+C, 6 = 3, 7 = 2+C, 8 = 2, 9 = Chance avec 0 ou 1 numéro.
-- **Popularité estimée** : effet de chaque numéro sur le ratio gagnants à 3 numéros / à 2 numéros (numéro Chance : rangs avec Chance / sans Chance, règle 2017+) sur les gagnants par rang FDJ, 2 800+ tirages ; ×1,00 = moyenne. Si `popularite.estimee` est false, le run a utilisé le proxy de repli : le dire.
+- **Popularité estimée** : effet de chaque numéro sur le ratio gagnants à 3 numéros / à 2 numéros (numéro Chance : rangs avec Chance / sans Chance, règle 2017+) sur les gagnants par rang FDJ, 2 800+ tirages ; ×1,00 = moyenne. Si `popularite.estimee` est false, l'estimation du run a échoué : si `popularite.repli_gele` est true, le run a utilisé la dernière table gelée du dépôt (`gelee_jusqu_au`), sinon le proxy en dernier recours : le dire.
 
 ## §CE QUE TU NE FAIS PAS
 

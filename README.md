@@ -58,7 +58,8 @@ Réactivé le 07/11/2026 avec le module Loto v2.0, aligné sur la v4.0 de l'Euro
 | `loto/loto_MASTER.csv`, `loto/loto_PRIZES.csv` | Historique officiel FDJ (tirages ; gagnants par rang, règle 6 rangs 2008-2017 puis 9 rangs). |
 | `loto/qsc_loto.py`, `loto/popularite_loto.py` | Module (sélection uniforme, rangs, ventes, EV, backtest diagnostic) et estimateur de popularité (stdlib). |
 | `loto/update_loto.py`, `loto/run_loto.py` | Refresh depuis le zip FDJ `loto_201911` (tirages, gagnants, montants par rang dans `loto/output/api_cache/`) ; pipeline complet → `loto/output/`. |
-| `loto/test_loto.py` | 110 tests. |
+| `loto/test_loto.py` | 126 tests. |
+| `loto/popularite_gelee.json`, `tools/geler_table_loto.py`, `tools/validation_repli_loto.py` | Repli du Loto : dernière table gelée (remplace le proxy quand l'estimation du run échoue), rafraîchissement et mesure hors échantillon (`docs/audit-2026-12/chantier6_repli_loto.md`). |
 | `.github/workflows/loto.yml` | Cinq crons lun/mer/sam (veille 22:29, nuit 02:43, 06:20, 09:20, 12:50 UTC) avec garde d'idempotence + `workflow_dispatch` (inputs `jackpot_meur`, `n_grilles`). |
 | `PROMPT_tache_cloud_loto.md` | Prompt de la tâche Claude cloud Loto (lecteur + fallback). |
 
