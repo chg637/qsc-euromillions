@@ -3,7 +3,7 @@
 run_qsc.py — Pipeline QSC v4.0 complet, exécuté par GitHub Actions les jours de tirage.
 
 Étapes : chargement + intégrité → rapprochement du run précédent (registre append-only, en euros)
-→ popularité estimée sur les gagnants par rang (R7, repli proxy UK) → backtest numéros/étoiles
+→ popularité estimée sur les gagnants par rang (R7, repli : table R7 gelée, puis proxy UK) → backtest numéros/étoiles
 (DIAGNOSTIC : step 1, null exact, max-stat) → chi² → jackpot officiel (fdj.fr, repli estimation API)
 → nombre de grilles (1/2/3/4 selon paliers, borné par le budget annuel) → tirage uniforme dans
 l'univers impopulaire (A1) → latest.json / latest.html / history/<date>.json → checklist.
@@ -160,13 +160,16 @@ def popularity_report(table):
     nums = {n: round(q.popularity(n), 4) for n in q.ALL_NUMS}
     stars = {s: round(q.star_popularity(s), 4) for s in q.ALL_STARS}
     meta = (table or {}).get("meta", {})
-    r = {"source": q.POP["source"], "estimee": table is not None,
+    gelee = bool(meta.get("repli_gele"))
+    r = {"source": q.POP["source"], "estimee": table is not None and not gelee,
          "nums": nums, "stars": stars,
          "nums_min": min(nums, key=nums.get), "nums_max": max(nums, key=nums.get),
          "stars_tries": sorted(stars, key=stars.get),
          "tranches": {f"{lo}-{hi}": round(sum(nums[n] for n in range(lo, hi+1)) / (hi-lo+1), 3)
                       for lo, hi in [(1, 12), (13, 31), (32, 40), (41, 50)]}}
-    if table is not None:
+    if gelee:                                         # clés ajoutées seulement dans ce cas : sortie normale inchangée
+        r.update({"repli_gele": True, "gelee_jusqu_au": meta.get("gelee_jusqu_au")})
+    if table is not None and not gelee:
         mn, me = meta.get("numeros", {}), meta.get("etoiles", {})
         r.update({"n_tirages_nums": mn.get("n_draws"), "n_tirages_stars": me.get("n_draws"),
                   "periode": mn.get("periode"), "r2_nums": round(mn.get("r2", 0), 3),
@@ -303,8 +306,11 @@ def popularity_html(p):
                f'Tranches : 1-12 ×{p["tranches"]["1-12"]:.2f} · 13-31 ×{p["tranches"]["13-31"]:.2f} · 32-40 ×{p["tranches"]["32-40"]:.2f} · 41-50 ×{p["tranches"]["41-50"]:.2f}. '
                f'Numéro le plus joué : {p["nums_max"]} (×{nums[p["nums_max"]]:.2f}), le moins joué : {p["nums_min"]} (×{nums[p["nums_min"]]:.2f}). '
                f'Étoiles de la moins à la plus jouée : {" ".join(str(s) for s in p["stars_tries"])}.')
+    elif p.get("repli_gele"):
+        src = (f'{H.escape(p["source"])} — estimation du run impossible (fichier de gagnants absent ou trop court) : '
+               f'dernière table R7 validée, gelée dans le dépôt (gagnants jusqu\'au {p["gelee_jusqu_au"]}).')
     else:
-        src = f'{H.escape(p["source"])} — table estimée indisponible ce run (fichier de gagnants absent ou trop court) : proxy UK Lotto normalisé.'
+        src = f'{H.escape(p["source"])} — table estimée indisponible ce run (fichier de gagnants absent ou trop court) et table gelée absente : proxy UK Lotto normalisé.'
     return (f'<div class="card" style="margin-top:10px"><div class="k"><b>Popularité des numéros et des étoiles</b> (×1,00 = moyenne ; rouge = plus joué, vert = moins joué). {src}</div>'
             f'<div style="margin-top:8px;white-space:nowrap;overflow-x:auto">{bars(nums, q.ALL_NUMS)}</div>'
             f'<div style="margin-top:6px;white-space:nowrap">{bars(stars, q.ALL_STARS, w=18)}</div></div>')
@@ -400,7 +406,7 @@ def build_chat(R):
             f"{q.EQUIVALENCE}\n"
             f"Sélection : tirage uniforme (seed) parmi les {100*R['selection']['quantile']:.0f} % de grilles les moins jouées, étoiles parmi les {100*q.STAR_QUANTILE:.0f} % de paires les moins jouées. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard ({R['backtest']['verdict']})\n"
             f"Popularité : {R['popularite']['source']}"
-            + (f" — {R['popularite']['n_tirages_nums']} tirages ; étoiles les moins jouées : {', '.join(str(s) for s in R['popularite']['stars_tries'][:4])}.\n" if R['popularite']['estimee'] else " (repli : table estimée indisponible ce run).\n")
+            + (f" — {R['popularite']['n_tirages_nums']} tirages ; étoiles les moins jouées : {', '.join(str(s) for s in R['popularite']['stars_tries'][:4])}.\n" if R['popularite']['estimee'] else (f" (repli : estimation indisponible ce run, table R7 gelée avec les gagnants jusqu'au {R['popularite']['gelee_jusqu_au']}).\n" if R['popularite'].get('repli_gele') else " (repli : table estimée et table gelée indisponibles ce run, proxy UK).\n"))
             + f"Budget : {c['depense_annee_eur']:.2f} € dépensés en {c['annee']} sur {c['budget_eur']:.0f} € (dont {c['depense_autres_jeux_eur']:.2f} € au Loto).\n"
             f"Cumul : {c['match_nums']} numéros trouvés sur {c['grilles']} grilles (attendu {c['attendu_nums']}, écart {c['ecart_nums']:+} ± {c['ic95_nums']}) · mise {c['mise_eur']:.2f} €, gains {c['gains_eur']:.2f} €"
             + (f" · partage observé ×{tp:.2f} sur {c['rangs_atteints']} rang(s)" if tp is not None else "") + f".\n\n"
@@ -466,7 +472,7 @@ def main():
     autre_depense = depense_autre_jeu(a.autre_registre, draw_date.year, LOTO_PRIX)
     cum_avant = cumul(rows, draw_date.year, autre_depense=autre_depense)
 
-    # R7 : popularité estimée sur les gagnants par rang (repli proxy UK si impossible)
+    # R7 : popularité estimée sur les gagnants par rang (repli : table R7 gelée du dépôt, proxy UK en dernier recours)
     pop_table = P.estimate(a.prizes, draws, q.star_pool)
     q.set_popularity(pop_table)
     pop_info = popularity_report(pop_table)
