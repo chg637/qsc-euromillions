@@ -16,9 +16,9 @@
  },
  "jackpot": {
   "meur": 157.0,
-  "source": "fdj.fr",
-  "fiable": true,
-  "note": "montant officiel lu sur fdj.fr (estimation API : 17 M€)"
+  "source": "fourni",
+  "note": "montant officiel fourni au run",
+  "fiable": true
  },
  "n_grilles": 3,
  "grilles_figees": 0,
@@ -107,10 +107,74 @@
    [
     6,
     10
+   ],
+   [
+    6,
+    11
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    3,
+    10
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    5,
+    10
+   ],
+   [
+    9,
+    11
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    8,
+    11
+   ],
+   [
+    5,
+    11
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    1,
+    9
    ]
   ],
   "max_recouvrement": 2,
-  "etoiles_quantile": 0.25,
+  "etoiles_quantile": 0.5,
   "popularite_source": "R7 — gagnants par rang (pool européen)",
   "ventes_estimees": 38719348.72064837,
   "ventes_source": "prévision par le jackpot et le jour (v4.5)",
@@ -232,15 +296,15 @@
     50
    ],
    "stars": [
-    4,
+    3,
     12
    ],
    "sum": 137,
    "even": 4,
    "low": 2,
    "anti_share": 93.2,
-   "rel_popularity": 0.609,
-   "rel_popularity_modele": 0.515,
+   "rel_popularity": 0.612,
+   "rel_popularity_modele": 0.565,
    "cowinners": 0.169,
    "ev_nette": -0.997
   },
@@ -254,17 +318,17 @@
     48
    ],
    "stars": [
-    8,
-    12
+    2,
+    10
    ],
    "sum": 137,
    "even": 4,
    "low": 2,
    "anti_share": 98.5,
-   "rel_popularity": 0.604,
-   "rel_popularity_modele": 0.491,
-   "cowinners": 0.167,
-   "ev_nette": -0.996
+   "rel_popularity": 0.719,
+   "rel_popularity_modele": 0.554,
+   "cowinners": 0.199,
+   "ev_nette": -1.012
   },
   {
    "id": 3,
@@ -276,17 +340,17 @@
     49
    ],
    "stars": [
-    4,
-    10
+    3,
+    11
    ],
    "sum": 197,
    "even": 2,
    "low": 0,
    "anti_share": 95.8,
-   "rel_popularity": 0.682,
-   "rel_popularity_modele": 0.563,
-   "cowinners": 0.189,
-   "ev_nette": -1.007
+   "rel_popularity": 0.71,
+   "rel_popularity_modele": 0.633,
+   "cowinners": 0.197,
+   "ev_nette": -1.011
   }
  ],
  "backtest": {
@@ -426,44 +490,7 @@
   "p": 0.143
  },
  "registre": {
-  "rapproche": [
-   {
-    "run_date": "2026-12-08",
-    "draw_date": "2026-12-08",
-    "grid": "1",
-    "model": "uniforme-univers-R7",
-    "nums": "3-16-41-44-46",
-    "stars": "6-12",
-    "seed": "20261208",
-    "jackpot_meur": "140.0",
-    "real_nums": "11-22-24-26-36",
-    "real_stars": "5-8",
-    "match_nums": "0",
-    "match_stars": "0",
-    "rang": 0,
-    "gain_eur": 0.0,
-    "gagnants_rang": "",
-    "gagnants_attendus_rang": ""
-   },
-   {
-    "run_date": "2026-12-08",
-    "draw_date": "2026-12-08",
-    "grid": "2",
-    "model": "uniforme-univers-R7",
-    "nums": "10-32-38-41-43",
-    "stars": "11-12",
-    "seed": "20261208",
-    "jackpot_meur": "140.0",
-    "real_nums": "11-22-24-26-36",
-    "real_stars": "5-8",
-    "match_nums": "0",
-    "match_stars": "0",
-    "rang": 0,
-    "gain_eur": 0.0,
-    "gagnants_rang": "",
-    "gagnants_attendus_rang": ""
-   }
-  ],
+  "rapproche": [],
   "cumul": {
    "grilles": 74,
    "match_nums": 37,
@@ -496,5 +523,5 @@
   "ok": true,
   "fails": []
  },
- "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.6 — tirage du vendredi 11/12/2026 · 2005 tirages · seed 20261211\nJackpot 157 M€ (fdj.fr) → 3 grille(s) (aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (3 pour 157 M€))\n\nG1 : 02 15 34 36 50 ★ 04 12  (joueurs attendus ×0.61, EV nette -1.00 €)\nG2 : 01 06 36 46 48 ★ 08 12  (joueurs attendus ×0.60, EV nette -1.00 €)\nG3 : 27 35 38 48 49 ★ 04 10  (joueurs attendus ×0.68, EV nette -1.01 €)\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles du quart le moins joué. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.67) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1626 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 232.10 € dépensés en 2026 sur 520 € (dont 39.60 € au Loto).\nCumul : 37 numéros trouvés sur 74 grilles (attendu 37.0, écart +0.0 ± 10.84) · mise 185.00 €, gains 35.49 € · partage observé ×1.04 sur 6 rang(s).\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
+ "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.6 — tirage du vendredi 11/12/2026 · 2005 tirages · seed 20261211\nJackpot 157 M€ (fourni) → 3 grille(s) (aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (3 pour 157 M€))\n\nG1 : 02 15 34 36 50 ★ 03 12  (joueurs attendus ×0.61, EV nette -1.00 €)\nG2 : 01 06 36 46 48 ★ 02 10  (joueurs attendus ×0.72, EV nette -1.01 €)\nG3 : 27 35 38 48 49 ★ 03 11  (joueurs attendus ×0.71, EV nette -1.01 €)\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles parmi les 50 % de paires les moins jouées. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.67) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1626 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 232.10 € dépensés en 2026 sur 520 € (dont 39.60 € au Loto).\nCumul : 37 numéros trouvés sur 74 grilles (attendu 37.0, écart +0.0 ± 10.84) · mise 185.00 €, gains 35.49 € · partage observé ×1.04 sur 6 rang(s).\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
 }
