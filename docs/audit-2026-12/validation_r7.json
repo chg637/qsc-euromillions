@@ -1,0 +1,358 @@
+{
+ "A_numeros_hors_echantillon": {
+  "annees": [
+   {
+    "annee": 2015,
+    "n_test": 104,
+    "n_train": 381,
+    "r2_oos": 0.4943580534135421
+   },
+   {
+    "annee": 2016,
+    "n_test": 105,
+    "n_train": 485,
+    "r2_oos": 0.4769765858193704
+   },
+   {
+    "annee": 2017,
+    "n_test": 104,
+    "n_train": 590,
+    "r2_oos": 0.6657275990832219
+   },
+   {
+    "annee": 2018,
+    "n_test": 104,
+    "n_train": 694,
+    "r2_oos": 0.5901268877970297
+   },
+   {
+    "annee": 2019,
+    "n_test": 105,
+    "n_train": 798,
+    "r2_oos": 0.41007365417686215
+   },
+   {
+    "annee": 2020,
+    "n_test": 104,
+    "n_train": 903,
+    "r2_oos": 0.6299090289394955
+   },
+   {
+    "annee": 2021,
+    "n_test": 105,
+    "n_train": 1007,
+    "r2_oos": 0.5507710244272737
+   },
+   {
+    "annee": 2022,
+    "n_test": 104,
+    "n_train": 1112,
+    "r2_oos": 0.5452694906932147
+   },
+   {
+    "annee": 2023,
+    "n_test": 104,
+    "n_train": 1216,
+    "r2_oos": 0.5644424680298845
+   },
+   {
+    "annee": 2024,
+    "n_test": 105,
+    "n_train": 1320,
+    "r2_oos": 0.623192127292431
+   },
+   {
+    "annee": 2025,
+    "n_test": 103,
+    "n_train": 1425,
+    "r2_oos": 0.5591892843416135
+   },
+   {
+    "annee": 2026,
+    "n_test": 97,
+    "n_train": 1528,
+    "r2_oos": 0.46610444696679476
+   }
+  ],
+  "ecart_type_effet_R7": 0.0540053006095148,
+  "ecart_type_y": 0.06898324370211217,
+  "n_test": 1244,
+  "pente_calibration": 0.9525347326880343,
+  "pente_calibration_ic95": [
+   0.9008115270531452,
+   1.0065950410257656
+  ],
+  "r2_oos_R7_ic95": [
+   0.5146931923991679,
+   0.5904684348727425
+  ],
+  "r2_oos_R7_vs_intercept": 0.5537586235313163,
+  "r2_oos_proxyUK_vs_intercept": -2.854225473890933,
+  "r2_oos_uniforme_vs_intercept": -0.0075727350667222915,
+  "rmse_oos": {
+   "R7": 0.046122967964379355,
+   "intercept": 0.06904501489560343,
+   "proxy_UK": 0.13555042587200522
+  }
+ },
+ "B_stabilite_permutation": {
+  "chi2_difference": 74.63311342878998,
+  "chi2_p95": 66.34,
+  "corr_moities": 0.9439421238407135,
+  "corr_plafond_si_effet_identique": 0.9616120591915696,
+  "ddl": 49,
+  "n_A": 798,
+  "n_B": 827,
+  "nb_numeros_ecart_signif": 39,
+  "r2_A": 0.5972924534780073,
+  "r2_B": 0.602829731211678,
+  "r2_permutation_max": 0.04739382823450722,
+  "r2_permutation_moy": 0.02977376391690502,
+  "r2_total": 0.583049763567083,
+  "rho_min_max": [
+   0.8342857532223168,
+   1.1847317580699073
+  ],
+  "z_max_observe": 13.665930535180237,
+  "z_max_permutation_q95": 3.455401296650673
+ },
+ "C_linearisation": {
+  "biais_moyen": -0.0034447663445357473,
+  "ecart_type_effet": 0.05281327961937824,
+  "intercept_ajuste": -2.6706399751255057,
+  "intercept_exact_moyen": -2.6655916321403916,
+  "intercept_uniforme": -2.662587827025453,
+  "rmse_lineaire_vs_exact": 0.007250701369185893
+ },
+ "D_combinaison_tiree": {
+  "corr_log_pred_obs_par_tirage": 0.2857522923407672,
+  "decile_bas": {
+   "calibration": 1.099756607369132,
+   "ic95_calibration": [
+    1.039079047575263,
+    1.160604208852581
+   ]
+  },
+  "deciles": [
+   {
+    "calibration": 1.099756607369132,
+    "decile": 1,
+    "ic95_calibration": [
+     1.0401894114058612,
+     1.1611155313095292
+    ],
+    "n": 125,
+    "obs_ratio": 0.8474801408830871,
+    "pred_ratio": 0.7706070008621748
+   },
+   {
+    "calibration": 0.9524624979754085,
+    "decile": 2,
+    "ic95_calibration": [
+     0.8975241611848521,
+     1.0154595502967154
+    ],
+    "n": 125,
+    "obs_ratio": 0.8035794961965949,
+    "pred_ratio": 0.8436862321663213
+   },
+   {
+    "calibration": 0.9800774514575299,
+    "decile": 3,
+    "ic95_calibration": [
+     0.9029036279941799,
+     1.068358540491891
+    ],
+    "n": 125,
+    "obs_ratio": 0.8698917559308427,
+    "pred_ratio": 0.8875745020326468
+   },
+   {
+    "calibration": 0.9718658552240489,
+    "decile": 4,
+    "ic95_calibration": [
+     0.9016588664271139,
+     1.0572491148263208
+    ],
+    "n": 125,
+    "obs_ratio": 0.902335118951656,
+    "pred_ratio": 0.9284564470511585
+   },
+   {
+    "calibration": 0.9538903385108501,
+    "decile": 5,
+    "ic95_calibration": [
+     0.8837933556973583,
+     1.0174253532872073
+    ],
+    "n": 124,
+    "obs_ratio": 0.9169844634493977,
+    "pred_ratio": 0.9613101490061557
+   },
+   {
+    "calibration": 1.0330944436234857,
+    "decile": 6,
+    "ic95_calibration": [
+     0.9429721654000784,
+     1.1240547734906408
+    ],
+    "n": 124,
+    "obs_ratio": 1.0281483956686297,
+    "pred_ratio": 0.9952123951634971
+   },
+   {
+    "calibration": 0.9723588932963901,
+    "decile": 7,
+    "ic95_calibration": [
+     0.8923924963752132,
+     1.0505745360038832
+    ],
+    "n": 124,
+    "obs_ratio": 1.0072621136930284,
+    "pred_ratio": 1.0358954092334294
+   },
+   {
+    "calibration": 0.8604279962474739,
+    "decile": 8,
+    "ic95_calibration": [
+     0.8077400800721194,
+     0.9201416813189489
+    ],
+    "n": 124,
+    "obs_ratio": 0.9303481216704332,
+    "pred_ratio": 1.0812620297432176
+   },
+   {
+    "calibration": 0.9939536553323018,
+    "decile": 9,
+    "ic95_calibration": [
+     0.924153309305537,
+     1.0630723242687203
+    ],
+    "n": 124,
+    "obs_ratio": 1.1352776961952524,
+    "pred_ratio": 1.142183732717098
+   },
+   {
+    "calibration": 1.0429807305802805,
+    "decile": 10,
+    "ic95_calibration": [
+     0.9751847484593283,
+     1.1046246875655943
+    ],
+    "n": 124,
+    "obs_ratio": 1.3140817087486731,
+    "pred_ratio": 1.2599290382072168
+   }
+  ],
+  "motifs": {
+   ">= 3 multiples de 5": {
+    "ic95": [
+     0.8836973201682048,
+     1.0840389079795625
+    ],
+    "n": 64,
+    "obs_ratio": 0.958271317098928,
+    "obs_sur_pred_R7": 0.9841012792133595,
+    "pred_ratio": 0.973752740027857
+   },
+   "aucun motif pénalisé": {
+    "ic95": [
+     0.9342892322614578,
+     0.9830620738951633
+    ],
+    "n": 1058,
+    "obs_ratio": 0.9373571613661481,
+    "obs_sur_pred_R7": 0.9591522940273529,
+    "pred_ratio": 0.9772766714974013
+   },
+   "suite de 3 consécutifs": {
+    "ic95": [
+     0.774569884270713,
+     0.9648968130709056
+    ],
+    "n": 30,
+    "obs_ratio": 0.9102497666320319,
+    "obs_sur_pred_R7": 0.867527708252164,
+    "pred_ratio": 1.0492457566178968
+   },
+   "tous <= 31 (dates)": {
+    "ic95": [
+     1.1153805476550975,
+     1.271021668674832
+    ],
+    "n": 103,
+    "obs_ratio": 1.4692431911016535,
+    "obs_sur_pred_R7": 1.1908793735379941,
+    "pred_ratio": 1.2337464429639635
+   }
+  },
+  "n": 1244,
+  "note": "W5/W2 est normalisé par W2, qui dépend aussi des numéros tirés : seul le rapport observé/prédit (calibration) s'interprète ; 1 = R7 exact, >1 = grilles plus jouées que R7 ne le dit."
+ },
+ "E_etoiles": {
+  "n_test": 827,
+  "paires": {
+   "ic95_rapport": [
+    0.7256263418850819,
+    0.7520752270367608
+   ],
+   "n_dans_univers": 217,
+   "n_tirages": 827,
+   "pop_obs_autres_paires": 1.0821327840412882,
+   "pop_obs_paires_univers": 0.7998859980405424,
+   "pop_pred_autres": 1.0936599758519423,
+   "pop_pred_univers": 0.7503792928021902,
+   "rapport": 0.7391754596449073
+  },
+  "pente_calibration": 0.8441247343416205,
+  "pente_calibration_ic95": [
+   0.7656158260497372,
+   0.9243104893719749
+  ],
+  "r2_oos_R7_vs_intercept": 0.3861573652560384,
+  "r2_oos_ic95": [
+   0.32361651166791056,
+   0.4440595983057546
+  ]
+ },
+ "F_synthese_partage": {
+  "facteur_calibration_decile_bas": 1.099756607369132,
+  "gain_part_jackpot_ventes_10M": {
+   "bas": 0.015769067501263168,
+   "central": 0.014593728317591204,
+   "haut": 0.013416922038171908
+  },
+  "gain_part_jackpot_ventes_25M": {
+   "bas": 0.03931870036409335,
+   "central": 0.03634585638237553,
+   "haut": 0.03337615690456608
+  },
+  "gain_part_jackpot_ventes_50M": {
+   "bas": 0.07820978428620418,
+   "central": 0.07215729234793122,
+   "haut": 0.0661340545884661
+  },
+  "hypothese": "numéros et étoiles supposés indépendants ; grille de référence = popularité 1 ; ventes supposées",
+  "ic95_facteur": [
+   1.039079047575263,
+   1.160604208852581
+  ],
+  "ic95_numeros_corrigee": [
+   0.6979947462822438,
+   0.7796285010101548
+  ],
+  "plancher_v45": 0.785,
+  "popularite_numeros_R7_moyenne_univers": 0.6717436444426875,
+  "popularite_numeros_corrigee": 0.7387545114340666,
+  "popularite_paires_etoiles_univers_observee": 0.7998859980405424
+ },
+ "params": {
+  "n_tirages_avec_gagnants": 1625,
+  "periode": [
+   "2011-05-10",
+   "2026-12-04"
+  ],
+  "seed": 20261211
+ }
+}

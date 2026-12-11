@@ -1,0 +1,148 @@
+{
+ "etoiles_par_age": {
+  "0": {
+   "n_tirages": 730,
+   "r2_proxy_uk": -0.29795106264427673,
+   "r2_table_gelee": 0.3848379588916575
+  },
+  "1": {
+   "n_tirages": 723,
+   "r2_proxy_uk": -0.33344085854888683,
+   "r2_table_gelee": 0.38949010892325375
+  },
+  "2": {
+   "n_tirages": 619,
+   "r2_proxy_uk": -0.3408170011386886,
+   "r2_table_gelee": 0.3859415826106892
+  },
+  "3": {
+   "n_tirages": 514,
+   "r2_proxy_uk": -0.33708617615008163,
+   "r2_table_gelee": 0.3827698858202456
+  },
+  "4": {
+   "n_tirages": 410,
+   "r2_proxy_uk": -0.40727799437624035,
+   "r2_table_gelee": 0.35488138384031975
+  },
+  "5": {
+   "n_tirages": 306,
+   "r2_proxy_uk": -0.4095641559787926,
+   "r2_table_gelee": 0.35134405861896467
+  },
+  "6": {
+   "n_tirages": 201,
+   "r2_proxy_uk": -0.3710655842922703,
+   "r2_table_gelee": 0.3989453088571393
+  },
+  "7": {
+   "n_tirages": 98,
+   "r2_proxy_uk": -0.5433116724582581,
+   "r2_table_gelee": 0.3302173146154803
+  }
+ },
+ "moteur_par_age": {
+  "0": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_uk": 0.8615876908410368,
+   "popularite_univers_fraiche": 0.9218435662382803,
+   "popularite_univers_gelee": 0.9218435662382803,
+   "popularite_univers_proxy_uk": 0.9326613787108695,
+   "tables": 11
+  },
+  "1": {
+   "avantage_conserve_gelee": 0.9962223447186495,
+   "avantage_conserve_uk": 0.8648754145043895,
+   "popularite_univers_fraiche": 0.921935636926224,
+   "popularite_univers_gelee": 0.922230537179675,
+   "popularite_univers_proxy_uk": 0.9324840516285469,
+   "tables": 11
+  },
+  "2": {
+   "avantage_conserve_gelee": 0.9932940880317171,
+   "avantage_conserve_uk": 0.8677570507101892,
+   "popularite_univers_fraiche": 0.9220795566935379,
+   "popularite_univers_gelee": 0.9226020843268806,
+   "popularite_univers_proxy_uk": 0.932383985926354,
+   "tables": 10
+  },
+  "3": {
+   "avantage_conserve_gelee": 0.9895921066111165,
+   "avantage_conserve_uk": 0.8697029172238833,
+   "popularite_univers_fraiche": 0.9220957384618139,
+   "popularite_univers_gelee": 0.922906557710443,
+   "popularite_univers_proxy_uk": 0.9322464364760672,
+   "tables": 9
+  },
+  "5": {
+   "avantage_conserve_gelee": 0.980703171749283,
+   "avantage_conserve_uk": 0.8722530084542361,
+   "popularite_univers_fraiche": 0.9223668769284595,
+   "popularite_univers_gelee": 0.9238649499709378,
+   "popularite_univers_proxy_uk": 0.9322842748451509,
+   "tables": 7
+  }
+ },
+ "numeros_par_age": {
+  "0": {
+   "n_tirages": 1147,
+   "r2_proxy_uk": -2.8375603164969307,
+   "r2_table_gelee": 0.5609435314054807
+  },
+  "1": {
+   "n_tirages": 1141,
+   "r2_proxy_uk": -2.851258458314587,
+   "r2_table_gelee": 0.5532331880035968
+  },
+  "10": {
+   "n_tirages": 201,
+   "r2_proxy_uk": -4.1345437162030505,
+   "r2_table_gelee": 0.4682215500910939
+  },
+  "11": {
+   "n_tirages": 98,
+   "r2_proxy_uk": -3.0727503715336315,
+   "r2_table_gelee": 0.37782260714603577
+  },
+  "2": {
+   "n_tirages": 1036,
+   "r2_proxy_uk": -2.821058308241688,
+   "r2_table_gelee": 0.5493694151215198
+  },
+  "3": {
+   "n_tirages": 932,
+   "r2_proxy_uk": -2.9475352349224653,
+   "r2_table_gelee": 0.5244877296623982
+  },
+  "4": {
+   "n_tirages": 828,
+   "r2_proxy_uk": -2.958271982954516,
+   "r2_table_gelee": 0.5164727025427802
+  },
+  "5": {
+   "n_tirages": 723,
+   "r2_proxy_uk": -2.8316764829635663,
+   "r2_table_gelee": 0.528287658617902
+  },
+  "6": {
+   "n_tirages": 619,
+   "r2_proxy_uk": -2.8864023217705026,
+   "r2_table_gelee": 0.5023595390746458
+  },
+  "7": {
+   "n_tirages": 514,
+   "r2_proxy_uk": -3.000454624635103,
+   "r2_table_gelee": 0.4995851976722895
+  },
+  "8": {
+   "n_tirages": 410,
+   "r2_proxy_uk": -3.1211396948588757,
+   "r2_table_gelee": 0.5083282575892176
+  },
+  "9": {
+   "n_tirages": 306,
+   "r2_proxy_uk": -3.434771140545166,
+   "r2_table_gelee": 0.5066499825968179
+  }
+ }
+}

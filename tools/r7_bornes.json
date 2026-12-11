@@ -1,0 +1,6 @@
+{
+ "_doc": "Bornes mesurées par tools/validation_r7.py (graine 20261211, PR 28, rapport docs/audit-2026-12/chantier1_calibration_r7.md). Intervalles de confiance à 95 % bootstrap. Pente : bornes des deux côtés. R² hors échantillon : plancher seul (une amélioration n'est pas une régression). À réviser seulement avec le rapport d'audit.",
+ "numeros": {"pente_calibration": [0.90, 1.01], "r2_oos_min": 0.515},
+ "etoiles": {"pente_calibration": [0.77, 0.92], "r2_oos_min": 0.324},
+ "decile_bas_calibration": [1.04, 1.16]
+}
