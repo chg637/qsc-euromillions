@@ -107,10 +107,74 @@
    [
     6,
     10
+   ],
+   [
+    6,
+    11
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    3,
+    10
+   ],
+   [
+    5,
+    10
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    9,
+    11
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    5,
+    11
+   ],
+   [
+    8,
+    11
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    1,
+    9
    ]
   ],
   "max_recouvrement": 2,
-  "etoiles_quantile": 0.25,
+  "etoiles_quantile": 0.5,
   "popularite_source": "R7 — gagnants par rang (pool européen)",
   "ventes_estimees": 30613449.607052844,
   "ventes_source": "prévision par le jackpot et le jour (v4.5)",
@@ -392,5 +456,5 @@
   "ok": true,
   "fails": []
  },
- "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.6 — tirage du vendredi 20/11/2026 · 1999 tirages · seed 20261120\nJackpot 99 M€ (fourni) → 0 grille(s) (aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (0 pour 99 M€))\n\nAucune grille ce run : jackpot de 99 M€ sous le seuil de 100 M€ (règle de mise du 05/12/2026).\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles du quart le moins joué. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.68) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1620 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 0.00 € dépensés en 2026 sur 520 € (dont 0.00 € au Loto).\nCumul : 0 numéros trouvés sur 0 grilles (attendu 0.0, écart +0.0 ± 0.0) · mise 0.00 €, gains 0.00 €.\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
+ "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.6 — tirage du vendredi 20/11/2026 · 1999 tirages · seed 20261120\nJackpot 99 M€ (fourni) → 0 grille(s) (aucune grille sous 100 M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ (0 pour 99 M€))\n\nAucune grille ce run : jackpot de 99 M€ sous le seuil de 100 M€ (règle de mise du 05/12/2026).\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles parmi les 50 % de paires les moins jouées. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.68) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1620 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 0.00 € dépensés en 2026 sur 520 € (dont 0.00 € au Loto).\nCumul : 0 numéros trouvés sur 0 grilles (attendu 0.0, écart +0.0 ± 0.0) · mise 0.00 €, gains 0.00 €.\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
 }
