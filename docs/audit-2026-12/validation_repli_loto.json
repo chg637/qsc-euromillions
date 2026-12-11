@@ -1,0 +1,184 @@
+{
+ "chance_par_age": {
+  "0": {
+   "n_tirages": 940,
+   "r2_proxy": 0.3520766460015343,
+   "r2_table_gelee": 0.9290985358100843
+  },
+  "1": {
+   "n_tirages": 930,
+   "r2_proxy": 0.3563053002767258,
+   "r2_table_gelee": 0.9238146812778474
+  },
+  "2": {
+   "n_tirages": 774,
+   "r2_proxy": 0.3605438605053807,
+   "r2_table_gelee": 0.9095531206664511
+  },
+  "3": {
+   "n_tirages": 617,
+   "r2_proxy": 0.3302262865383139,
+   "r2_table_gelee": 0.9066012457952032
+  },
+  "4": {
+   "n_tirages": 461,
+   "r2_proxy": 0.3134916591912147,
+   "r2_table_gelee": 0.8989730427460204
+  },
+  "5": {
+   "n_tirages": 304,
+   "r2_proxy": 0.30502655143184443,
+   "r2_table_gelee": 0.8941020831299408
+  },
+  "6": {
+   "n_tirages": 147,
+   "r2_proxy": 0.41871738897006827,
+   "r2_table_gelee": 0.8783163426799854
+  }
+ },
+ "moteur_chance_par_age": {
+  "0": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_proxy": 0.5585794470557455,
+   "popularite_fraiche": 0.7859186343130294,
+   "popularite_gelee": 0.7859186343130294,
+   "popularite_proxy": 0.8804185491296331,
+   "tables": 3
+  },
+  "1": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_proxy": 0.5467293423540415,
+   "popularite_fraiche": 0.788538097106447,
+   "popularite_gelee": 0.788538097106447,
+   "popularite_proxy": 0.8843875728980736,
+   "tables": 3
+  },
+  "3": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_proxy": 0.5389483968503802,
+   "popularite_fraiche": 0.7913050405316711,
+   "popularite_gelee": 0.7913050405316711,
+   "popularite_proxy": 0.887524186163789,
+   "tables": 2
+  },
+  "5": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_proxy": 0.5303674289580941,
+   "popularite_fraiche": 0.7952459890678348,
+   "popularite_gelee": 0.7952459890678348,
+   "popularite_proxy": 0.8914051416530501,
+   "tables": 1
+  }
+ },
+ "moteur_numeros_par_age": {
+  "0": {
+   "avantage_conserve_gelee": 1.0,
+   "avantage_conserve_proxy": 0.8250072512581058,
+   "popularite_fraiche": 0.8829784377960591,
+   "popularite_gelee": 0.8829784377960591,
+   "popularite_proxy": 0.9034563626281973,
+   "tables": 7
+  },
+  "1": {
+   "avantage_conserve_gelee": 0.997153431843583,
+   "avantage_conserve_proxy": 0.8236240166301899,
+   "popularite_fraiche": 0.8824484623658818,
+   "popularite_gelee": 0.882783080829649,
+   "popularite_proxy": 0.9031817304127326,
+   "tables": 7
+  },
+  "3": {
+   "avantage_conserve_gelee": 0.9941203756862198,
+   "avantage_conserve_proxy": 0.8236887229741456,
+   "popularite_fraiche": 0.8830686359639343,
+   "popularite_gelee": 0.8837561484549642,
+   "popularite_proxy": 0.9036849540815081,
+   "tables": 6
+  },
+  "5": {
+   "avantage_conserve_gelee": 0.9912213362884961,
+   "avantage_conserve_proxy": 0.8231770204774639,
+   "popularite_fraiche": 0.8833606131304312,
+   "popularite_gelee": 0.8843845510832752,
+   "popularite_proxy": 0.9039851370463902,
+   "tables": 5
+  }
+ },
+ "numeros_par_age": {
+  "0": {
+   "n_tirages": 2191,
+   "r2_proxy": -0.5027739395443918,
+   "r2_table_gelee": 0.5984493088067259
+  },
+  "1": {
+   "n_tirages": 2181,
+   "r2_proxy": -0.5408656376643046,
+   "r2_table_gelee": 0.598752811144723
+  },
+  "10": {
+   "n_tirages": 774,
+   "r2_proxy": -0.5724837586224558,
+   "r2_table_gelee": 0.6044825375420697
+  },
+  "11": {
+   "n_tirages": 617,
+   "r2_proxy": -0.486058683512147,
+   "r2_table_gelee": 0.6060060855423327
+  },
+  "12": {
+   "n_tirages": 461,
+   "r2_proxy": -0.4324039797568371,
+   "r2_table_gelee": 0.6078972069975119
+  },
+  "13": {
+   "n_tirages": 304,
+   "r2_proxy": -0.6120233219134183,
+   "r2_table_gelee": 0.5792830406271612
+  },
+  "14": {
+   "n_tirages": 147,
+   "r2_proxy": -0.6599562413441278,
+   "r2_table_gelee": 0.5833720799231916
+  },
+  "2": {
+   "n_tirages": 2025,
+   "r2_proxy": -0.5457000821904094,
+   "r2_table_gelee": 0.6015662746261564
+  },
+  "3": {
+   "n_tirages": 1868,
+   "r2_proxy": -0.5393968924035171,
+   "r2_table_gelee": 0.6045061041235574
+  },
+  "4": {
+   "n_tirages": 1712,
+   "r2_proxy": -0.5222080528982092,
+   "r2_table_gelee": 0.6037568713054652
+  },
+  "5": {
+   "n_tirages": 1555,
+   "r2_proxy": -0.49608187352812516,
+   "r2_table_gelee": 0.6090454718389768
+  },
+  "6": {
+   "n_tirages": 1399,
+   "r2_proxy": -0.4764740639480096,
+   "r2_table_gelee": 0.6102223676891102
+  },
+  "7": {
+   "n_tirages": 1242,
+   "r2_proxy": -0.4572642968283782,
+   "r2_table_gelee": 0.6072793251985058
+  },
+  "8": {
+   "n_tirages": 1087,
+   "r2_proxy": -0.43577386714367483,
+   "r2_table_gelee": 0.6122432597251419
+  },
+  "9": {
+   "n_tirages": 930,
+   "r2_proxy": -0.4759901728540934,
+   "r2_table_gelee": 0.6148315384574093
+  }
+ }
+}

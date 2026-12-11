@@ -15,7 +15,7 @@ du numéro Chance tiré, b_c ≈ SLOPE_CHANCE × (ρ_c − 1), pente analytique 
 
 Pur stdlib : réutilise le solveur ridge de popularite.py (dépôt parent).
 """
-import csv, math, os, sys
+import csv, json, math, os, sys
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from popularite import _ridge_fit   # noqa: E402
@@ -92,11 +92,43 @@ def fit_chance(prizes, draws):
             "se": {c: sigma / math.sqrt(max(1, cnt[c - 1])) / SLOPE_CHANCE for c in range(1, 11)},
             "n_draws": len(y), "sigma_resid": sigma, "intercept_uniforme": math.log(1 / 9)}
 
-def estimate(prizes_path, draws):
-    prizes = load_prizes(prizes_path)
-    if not prizes: return None
+GELEE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "popularite_gelee.json")
+
+def geler(prizes, draws):
+    """Table complète à enregistrer comme repli (tools/geler_table_loto.py). None si l'échantillon est trop court."""
     fn, fc = fit_numbers(prizes, draws), fit_chance(prizes, draws)
     if fn is None or fc is None: return None
+    return {"genere_avec_gagnants_jusqu_au": max(prizes), "periode_numeros": fn["periode"],
+            "n_tirages_numeros": fn["n_draws"], "n_tirages_chance": fc["n_draws"],
+            "r2_numeros_en_echantillon": round(fn["r2"], 4),
+            "nums": {str(n): round(v, 4) for n, v in fn["rho"].items()},
+            "chance": {str(c): round(v, 4) for c, v in fc["rho"].items()}}
+
+def charger_gelee(path=None):
+    """Dernière table gelée du dépôt au format de estimate() ; None si absente ou invalide."""
+    try:
+        with open(path or GELEE_PATH, encoding="utf-8") as f:
+            g = json.load(f)
+        nums = {int(k): float(v) for k, v in g["nums"].items()}
+        chance = {int(k): float(v) for k, v in g["chance"].items()}
+        if sorted(nums) != list(range(1, 50)) or sorted(chance) != list(range(1, 11)): return None
+        j = g["genere_avec_gagnants_jusqu_au"]
+        return {"source": f"gagnants par rang FDJ, table gelée au {j} (repli)", "nums": nums, "chance": chance,
+                "meta": {"repli_gele": True, "gelee_jusqu_au": j,
+                         "numeros": {"n_draws": g.get("n_tirages_numeros"), "periode": g.get("periode_numeros"),
+                                     "r2": g.get("r2_numeros_en_echantillon", 0.0)},
+                         "chance": {"n_draws": g.get("n_tirages_chance")},
+                         "slope_nums": SLOPE_NUMS, "slope_chance": SLOPE_CHANCE}}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+def estimate(prizes_path, draws, gelee_path=None):
+    """Table estimée ; si impossible (fichier absent ou échantillon trop court), dernière table gelée du dépôt ;
+       None (proxy) seulement si elle manque aussi. Jamais d'exception."""
+    prizes = load_prizes(prizes_path)
+    fn = fit_numbers(prizes, draws) if prizes else None
+    fc = fit_chance(prizes, draws) if prizes else None
+    if fn is None or fc is None: return charger_gelee(gelee_path)
     return {"source": "gagnants par rang FDJ (loto_PRIZES.csv)", "nums": fn["rho"], "chance": fc["rho"],
             "meta": {"numeros": {k: v for k, v in fn.items() if k != "rho"},
                      "chance": {k: v for k, v in fc.items() if k != "rho"},
