@@ -29,7 +29,7 @@ ne garantit un gain. EV nette structurellement négative (de -1,9 EUR par grille
 de jackpot à -0,5 EUR au plafond de 250 M EUR). Les écarts backtestés sont du bruit
 statistique mesuré comme tel — méthodologie documentée, pas un oracle.
 """
-import csv, math, random, itertools, bisect, hashlib
+import csv, os, math, random, itertools, bisect, hashlib
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 import qsc_core as _core
@@ -50,17 +50,27 @@ STAR_BASELINE = 2 * 2 / 12       # E[matches étoiles] = 0.333...
 
 # ---------------------------------------------------------------- DONNEES
 
+ERREURS_LECTURE = []     # audit 12/2026 : lignes ignorées au dernier load_master, lu par run_qsc
+
 def load_master(path):
-    """Charge le CSV maître (date;n1..n5;e1;e2). Retourne [(date_iso,(5 nums),(2 stars))]."""
+    """Charge le CSV maître (date;n1..n5;e1;e2). Retourne [(date_iso,(5 nums),(2 stars))].
+       Lecture tolérante : une ligne illisible est ignorée et signalée dans ERREURS_LECTURE."""
     draws = []
+    del ERREURS_LECTURE[:]
     with open(path, newline="", encoding="utf-8") as f:
         r = csv.reader(f, delimiter=";")
         next(r)
-        for row in r:
+        for i, row in enumerate(r, start=2):
             if not row or not row[0].strip():
                 continue
-            nums = tuple(sorted(int(x) for x in row[1:6]))
-            stars = tuple(sorted(int(x) for x in row[6:8]))
+            try:
+                if len(row) < 8: raise ValueError("colonnes manquantes")
+                date.fromisoformat(row[0])
+                nums = tuple(sorted(int(x) for x in row[1:6]))
+                stars = tuple(sorted(int(x) for x in row[6:8]))
+            except (ValueError, TypeError) as e:
+                ERREURS_LECTURE.append(f"{os.path.basename(path)} ligne {i} ignorée ({e})")
+                continue
             draws.append((row[0], nums, stars))
     draws.sort(key=lambda x: x[0])
     return draws
@@ -506,7 +516,7 @@ def n_grids(jackpot_meur, plancher=0, depense_annee=0.0, budget=None, prix=None)
     budget = BUDGET_EUR if budget is None else budget
     prix = PRIX_GRILLE if prix is None else prix
     regle = max(n_grids_regle(jackpot_meur), int(plancher or 0))
-    reste = max(0, int((budget - depense_annee) // prix))
+    reste = max(0, int((budget - depense_annee + 1e-9) // prix))   # audit 12/2026 : tolérance flottante (comme le Loto)
     return min(regle, reste)
 
 # ---------------------------------------------------------------- DIAGNOSTIC

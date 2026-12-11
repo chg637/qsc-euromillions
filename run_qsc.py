@@ -30,19 +30,37 @@ def p_rank(k, s, pool=12):
     return (math.comb(5, k) * math.comb(45, 5 - k) / math.comb(50, 5)) * \
            (math.comb(2, s) * math.comb(pool - 2, 2 - s) / math.comb(pool, 2))
 
+class RegistreInvalide(Exception):
+    """Registre illisible (en-tête modifié, ligne tronquée). Le fichier n'est alors jamais réécrit."""
+
 def load_registre(path):
+    """Audit 12/2026 : lecture stricte. Une colonne inconnue (renommée) ou une ligne incomplète lève
+       RegistreInvalide, parce qu'une réécriture ferait disparaître des gains en silence."""
     if not os.path.exists(path): return []
-    with open(path, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f, delimiter=";"))
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rd = csv.DictReader(f, delimiter=";")
+        champs = rd.fieldnames or []
+        inconnus = [c for c in champs if c not in REG_FIELDS]
+        manquants = [c for c in ("draw_date", "grid", "nums") if c not in champs]
+        if inconnus or manquants:
+            raise RegistreInvalide(f"en-tête du registre modifié (inconnues : {inconnus}, manquantes : {manquants})")
+        rows = []
+        for i, r in enumerate(rd, start=2):
+            if None in r or any(v is None for v in r.values()):
+                raise RegistreInvalide(f"ligne {i} du registre incomplète ou trop longue")
+            rows.append(r)
     for r in rows:                       # lignes des versions antérieures : colonnes absentes → vides
         for k in REG_FIELDS: r.setdefault(k, "")
     return rows
 
 def save_registre(path, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
+    """Écriture atomique : fichier temporaire puis os.replace, jamais de registre à moitié écrit."""
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=REG_FIELDS, delimiter=";", lineterminator="\n", extrasaction="ignore")
         w.writeheader()
         for r in rows: w.writerow(r)
+    os.replace(tmp, path)
 
 # v4.4 (audit du 05/12/2026) : chaque rang bas reçoit une part fixe des mises, donc montant × gagnants
 # est proportionnel aux ventes (parts stables à 0,05 % près entre rangs). FONDS_BAS_PAR_GRILLE est la
@@ -113,7 +131,7 @@ def depense_autre_jeu(path, annee, prix):
        Fichier absent = 0 €. Le budget de 520 € est annuel et tous jeux confondus."""
     if not os.path.exists(path): return 0.0
     with open(path, newline="", encoding="utf-8") as f:
-        return prix * sum(1 for r in csv.DictReader(f, delimiter=";") if r["draw_date"][:4] == str(annee))
+        return prix * sum(1 for r in csv.DictReader(f, delimiter=";") if (r.get("draw_date") or "")[:4] == str(annee))
 
 def cumul(rows, annee, autre_depense=0.0):
     played = [r for r in rows if r["match_nums"] != ""]
@@ -227,7 +245,31 @@ def retard_dataset(dernier_iso, draw_date):
         n += 1; d = previous_draw_date(d)
     return n
 
-def estimate_jackpot(api_meta, override, use_fdj=True, draw_iso=None, retard=0):
+def table_precedente(path):
+    """Dernière table R7 saine déjà publiée (output/popularite.json, estimee = vrai, 50 numéros, 12 étoiles).
+       Retourne (table pour set_popularity, info publiée) ou None."""
+    try:
+        j = json.load(open(path, encoding="utf-8"))
+        if not j.get("estimee") or len(j["nums"]) != 50 or len(j["stars"]) != 12:
+            return None
+        table = {"source": "R7 — dernière table saine (repli)", "nums": j["nums"], "stars": j["stars"], "meta": {}}
+        info = dict(j); info["estimee"] = False; info["repli_table_precedente"] = True
+        info["source"] = table["source"]
+        return table, info
+    except Exception:
+        return None
+
+def jackpot_precedent(path, date_dernier_tirage):
+    """Jackpot (M€) du run précédent, si son latest.json porte sur le dernier tirage connu ; sinon None."""
+    try:
+        j = json.load(open(path, encoding="utf-8"))
+        if j.get("draw_date") == date_dernier_tirage and float(j["jackpot"]["meur"]) > 0:
+            return float(j["jackpot"]["meur"])
+    except Exception:
+        pass
+    return None
+
+def estimate_jackpot(api_meta, override, use_fdj=True, draw_iso=None, retard=0, precedent_meur=None):
     """Jackpot du run. Ordre : montant fourni, fdj.fr, estimation API. v4.1 : l'estimation n'est
        fiable que si le dernier tirage connu est bien le précédent (retard = 0) ; sinon elle est
        marquée « estimation périmée » et le nombre de grilles est à confirmer à la main."""
@@ -236,9 +278,18 @@ def estimate_jackpot(api_meta, override, use_fdj=True, draw_iso=None, retard=0):
     last = (api_meta or {}).get("last_draw") or {}
     jp = last.get("jackpot_eur")
     est = round(jp / 1e6, 1) if (jp and not last.get("has_winner")) else 17.0
+    # Audit 12/2026 : l'API de 2026 ne donne plus le montant d'un report (jackpot_eur = 0 sans gagnant) :
+    # la borne basse est alors le jackpot du tirage précédent, connu par le latest.json du run précédent.
+    if retard == 0 and last and not last.get("has_winner") and not jp and precedent_meur:
+        est = float(precedent_meur); jp = est * 1e6
     raison = "fdj.fr non interrogé"
     if use_fdj:
         off, raison = jackpot_fdj(draw_iso)
+        # Audit 12/2026 : après un tirage gagné, le jackpot repart de ~17 M€ ; un montant bien supérieur (170 lu à la
+        # place de 17) est refusé plutôt que figé au registre.
+        if off is not None and retard == 0 and last.get("has_winner") and off > 40:
+            raison = f"fdj.fr donne {off:.0f} M€ alors que le tirage précédent a eu un gagnant (jackpot remis à ~17 M€) : montant refusé, à confirmer"
+            off = None
         if off is not None and (retard > 0 or off >= est - 1):
             return {"meur": off, "source": "fdj.fr", "fiable": True,
                     "note": f"montant officiel lu sur fdj.fr (estimation API : {est:.0f} M€)"}
@@ -454,6 +505,15 @@ def main():
     if retard:
         fp["alertes"].append(f"dataset en retard de {retard} tirage(s) : dernier connu {draws[-1][0]}, "
                              f"attendu {previous_draw_date(draw_date).isoformat()} (rapprochement et jackpot estimé incomplets)")
+    # Audit 12/2026 : garde-fous de lecture. Chacun signale, aucun n'arrête le run.
+    for e in q.ERREURS_LECTURE:
+        fp["alertes"].append(f"lecture tolérante du CSV des tirages : {e}")
+    hors_jour = [d for d, _, _ in draws if date.fromisoformat(d).weekday() not in q._G.draw_weekdays]
+    if hors_jour:
+        fp["alertes"].append(f"{len(hors_jour)} date(s) du dataset ne sont pas un jour de tirage (ex. {hors_jour[0]}) : à vérifier")
+    if a.jackpot is not None and not (math.isfinite(a.jackpot) and 0 <= a.jackpot <= 250):
+        fp["alertes"].append(f"jackpot fourni ({a.jackpot}) hors de [0 ; 250] M€ ou non fini : ignoré, lecture fdj.fr à la place")
+        a.jackpot = None
     maj = os.environ.get("UPDATE_STATUS", "")
     if maj and maj != "success":
         fp["alertes"].append("mise à jour du CSV en échec ce run (API injoignable ou tirage manquant) : calcul sur le CSV existant")
@@ -462,22 +522,47 @@ def main():
     p = os.path.join(a.out, "api_meta.json")
     if os.path.exists(p):
         api_meta = json.load(open(p, encoding="utf-8"))
+        for e in (api_meta or {}).get("rejetes", []):
+            fp["alertes"].append(f"tirage reçu rejeté par update_master : {e}")
 
     # registre : rapprochement (en euros) + cumul
     prizes = P.load_prizes(a.prizes)
+    for e in P.ERREURS_LECTURE:
+        fp["alertes"].append(f"lecture tolérante du CSV des gagnants : {e}")
     amounts = load_prize_amounts(a.prizes, os.path.join(a.out, "api_cache"))
     reg_path = os.path.join(a.out, "registre.csv")
-    rows = load_registre(reg_path)
+    try:
+        rows = load_registre(reg_path); registre_ok = True
+    except RegistreInvalide as e:       # le fichier n'est ni réécrit ni corrigé : budget non vérifiable, aucune grille ce run
+        rows = []; registre_ok = False
+        fp["alertes"].append(f"REGISTRE ILLISIBLE ({e}) : fichier laissé intact, aucune grille ce run")
+    doublons = len(rows) - len({(r["draw_date"], str(r["grid"])) for r in rows})
+    if doublons:
+        fp["alertes"].append(f"{doublons} ligne(s) du registre en double (même tirage, même numéro de grille) : dépense surestimée, à corriger à la main")
     rapproche = reconcile(rows, draws, prizes, amounts)
     autre_depense = depense_autre_jeu(a.autre_registre, draw_date.year, LOTO_PRIX)
     cum_avant = cumul(rows, draw_date.year, autre_depense=autre_depense)
 
     # R7 : popularité estimée sur les gagnants par rang (repli : table R7 gelée du dépôt, proxy UK en dernier recours)
     pop_table = P.estimate(a.prizes, draws, q.star_pool)
-    q.set_popularity(pop_table)
-    pop_info = popularity_report(pop_table)
-    with open(os.path.join(a.out, "popularite.json"), "w", encoding="utf-8") as f:
-        json.dump(pop_info, f, ensure_ascii=False, indent=1)
+    pop_path = os.path.join(a.out, "popularite.json")
+    if pop_table is None:
+        # Audit 12/2026 : le proxy UK n'a aucune valeur prédictive sur l'EuroMillions (R² hors échantillon -2,85).
+        # On reprend la dernière table R7 saine déjà publiée, et le fichier n'est pas écrasé.
+        prec = table_precedente(pop_path)
+        if prec is not None:
+            q.set_popularity(prec[0]); pop_info = prec[1]
+            fp["alertes"].append("R7 non estimable ce run (gagnants absents ou trop courts) : dernière table R7 saine reprise")
+        else:
+            q.set_popularity(None); pop_info = popularity_report(None)
+            fp["alertes"].append("R7 non estimable ce run et aucune table précédente : proxy UK de repli, sans valeur prédictive sur l'EuroMillions")
+            with open(pop_path, "w", encoding="utf-8") as f:
+                json.dump(pop_info, f, ensure_ascii=False, indent=1)
+    else:
+        q.set_popularity(pop_table)
+        pop_info = popularity_report(pop_table)
+        with open(pop_path, "w", encoding="utf-8") as f:
+            json.dump(pop_info, f, ensure_ascii=False, indent=1)
 
     # diagnostic (ne pilote rien)
     bt, meta = q.backtest_all(draws, n_sim=a.n_sim, seed=seed)
@@ -485,14 +570,19 @@ def main():
     chi2, pchi = q.chi2_uniformity(draws)
 
     # jackpot officiel / nombre de grilles sous budget
-    jp = estimate_jackpot(api_meta, a.jackpot, use_fdj=not a.no_fdj, draw_iso=draw_iso, retard=retard)
+    jp = estimate_jackpot(api_meta, a.jackpot, use_fdj=not a.no_fdj, draw_iso=draw_iso, retard=retard,
+                          precedent_meur=jackpot_precedent(os.path.join(a.out, "latest.json"), (((api_meta or {}).get("last_draw") or {}).get("date"))))
     deja_ce_tirage = sum(1 for r in rows if r["draw_date"] == draw_iso)
     depense = cum_avant["depense_annee_eur"] - q.PRIX_GRILLE * deja_ce_tirage   # un re-run ne compte pas deux fois ses grilles
     n = q.n_grids(jp["meur"], plancher=a.n_grilles, depense_annee=depense)
     regle_txt = (f"aucune grille sous {q.JACKPOT_MIN_MEUR:.0f} M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ "
                  f"({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
+    if not registre_ok:
+        n = 0
     motif = None
-    if n == 0:
+    if not registre_ok:
+        motif = "registre illisible : la dépense de l'année n'est pas vérifiable, aucune grille ce run (voir les alertes)"
+    elif n == 0:
         if q.n_grids_regle(jp["meur"]) == 0 and not a.n_grilles:
             motif = (f"jackpot de {jp['meur']:.0f} M€ sous le seuil de {q.JACKPOT_MIN_MEUR:.0f} M€ "
                      + ("(règle de mise du 05/12/2026)" if jp.get("fiable") else
@@ -543,7 +633,8 @@ def main():
                      "nums": "-".join(map(str, g["nums"])), "stars": "-".join(map(str, g["stars"])), "seed": seed,
                      "jackpot_meur": jp["meur"], "real_nums": "", "real_stars": "", "match_nums": "", "match_stars": "",
                      "rang": "", "gain_eur": "", "gagnants_rang": "", "gagnants_attendus_rang": ""})
-    save_registre(reg_path, rows)
+    if registre_ok:
+        save_registre(reg_path, rows)
     cum = cumul(rows, draw_date.year, autre_depense=autre_depense)
 
     slim = lambda d: {k: {kk: vv for kk, vv in v.items() if kk != "points"} for k, v in d.items()}

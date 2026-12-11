@@ -95,6 +95,25 @@ def dernier_tirage_attendu(today):
         d -= timedelta(days=1)
     return d.isoformat()
 
+def valider_item(it):
+    """Audit 12/2026 : contrôle d'UN tirage reçu. Retourne (date, numéros triés, étoiles triées) ou lève
+       ValueError avec la raison. Rejette : item mal formé, numéros/étoiles invalides, date qui n'est
+       pas un jour de tirage (un tirage livré avec la date du lendemain passait sans alerte)."""
+    if not isinstance(it, dict):
+        raise ValueError("item qui n'est pas un objet")
+    try:
+        d = it["date"]; wd = date.fromisoformat(d).weekday()
+        nums = tuple(sorted(int(x) for x in it["numbers"])); stars = tuple(sorted(int(x) for x in it["stars"]))
+    except (KeyError, TypeError, ValueError) as e:
+        raise ValueError(f"item illisible ({type(e).__name__} {e})")
+    if wd not in q._G.draw_weekdays:
+        raise ValueError(f"{d} n'est pas un jour de tirage (jour {wd})")
+    if len(set(nums)) != 5 or not all(1 <= n <= 50 for n in nums):
+        raise ValueError(f"{d} : numéros invalides {nums}")
+    if len(set(stars)) != 2 or not all(1 <= s <= 12 for s in stars):
+        raise ValueError(f"{d} : étoiles invalides {stars}")
+    return d, nums, stars
+
 def fusion_cache(path, items):
     """v4.3 : écrit le cache annuel en FUSIONNANT par date avec l'existant (le nouvel item gagne).
        Une réponse périmée ou partielle n'efface donc jamais un tirage déjà en cache."""
@@ -136,17 +155,21 @@ def main(today=None, argv=None):
 
     today = today or date.today()
     this_year = today.year
-    added, api_last = [], None
+    added, api_last, rejetes = [], None, []
     fdj, used_fdj = None, False
 
     def ingest(items, year):
         """Ajoute au dataset les tirages et les gagnants par rang absents ; met à jour cache et méta."""
         nonlocal api_last
+        valides = []
+        for it in items:                    # audit 12/2026 : un item invalide est mis de côté, il ne bloque plus les autres
+            try:
+                valides.append((it,) + valider_item(it))
+            except ValueError as e:
+                rejetes.append(str(e)); print(f"REJETÉ : {e}", file=sys.stderr)
+        items = [v[0] for v in valides]
         fusion_cache(os.path.join(a.out, "api_cache", f"{year}.json"), items)   # montants par rang pour le registre en euros
-        for it in items:
-            d = it["date"]
-            nums = tuple(sorted(int(x) for x in it["numbers"]))
-            stars = tuple(sorted(int(x) for x in it["stars"]))
+        for it, d, nums, stars in valides:
             if it.get("prizes") and d not in prizes:
                 prizes[d] = P.prizes_from_api_item(it); prizes_added.append(d)
             if d in known:
@@ -161,6 +184,8 @@ def main(today=None, argv=None):
     for year in range(last_year, this_year + 1):
         try:
             items = fetch_year(year)
+            if not isinstance(items, list):    # audit 12/2026 : réponse d'erreur (objet) → même chemin qu'une panne, repli FDJ
+                raise ValueError(f"réponse inattendue : {type(items).__name__}")
         except Exception as e:
             print(f"API injoignable ({year}) : {e}", file=sys.stderr)
             try:   # v4.2 : repli sur l'historique officiel FDJ
@@ -213,7 +238,7 @@ def main(today=None, argv=None):
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "api_meta.json"), "w", encoding="utf-8") as f:
         json.dump({"fetched_at": today.isoformat(), "added": added, "last_draw": api_last,
-                   "attendu": attendu, "perime_apres_api": perime, "a_jour": max(known) >= attendu,
+                   "attendu": attendu, "perime_apres_api": perime, "a_jour": max(known) >= attendu, "rejetes": rejetes,
                    "fingerprint": q.dataset_fingerprint(new_draws, "csv+fdj" if used_fdj else "csv+api")}, f, ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":

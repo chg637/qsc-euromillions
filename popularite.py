@@ -35,20 +35,28 @@ MIN_DRAWS_STARS = 200
 RANKS = [(5, 2), (5, 1), (5, 0), (4, 2), (4, 1), (4, 0), (3, 2), (3, 1), (3, 0),
          (2, 2), (2, 1), (2, 0), (1, 2)]
 
+ERREURS_LECTURE = []     # audit 12/2026 : lignes ignorées au dernier load_prizes (texte), lu par run_qsc
+
 def load_prizes(path):
-    """CSV date;w5_2;…;w1_2 → {date: {(k_num, k_star): winners}} (cases vides ignorées)."""
+    """CSV date;w5_2;…;w1_2 → {date: {(k_num, k_star): winners}} (cases vides ignorées).
+       Lecture tolérante : une ligne illisible est ignorée et signalée dans ERREURS_LECTURE,
+       elle n'empêche plus le run."""
     out = {}
+    del ERREURS_LECTURE[:]
     if not os.path.exists(path):
         return out
     with open(path, newline="", encoding="utf-8") as f:
         r = csv.DictReader(f, delimiter=";")
-        for row in r:
-            W = {}
-            for n, s in RANKS:
-                v = row.get(f"w{n}_{s}", "")
-                if v not in ("", None):
-                    W[(n, s)] = int(float(v))
-            out[row["date"]] = W
+        for i, row in enumerate(r, start=2):
+            try:
+                W = {}
+                for n, s in RANKS:
+                    v = row.get(f"w{n}_{s}", "")
+                    if v not in ("", None):
+                        W[(n, s)] = int(float(v))
+                out[row["date"]] = W
+            except (ValueError, TypeError, KeyError) as e:
+                ERREURS_LECTURE.append(f"{os.path.basename(path)} ligne {i} ignorée ({type(e).__name__})")
     return out
 
 def save_prizes(path, prizes):
