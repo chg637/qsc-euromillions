@@ -1,0 +1,27 @@
+name: Validation R7
+
+# Rejoue tools/validation_r7.py (hors échantillon, graine fixée, ~5 s) et échoue si la calibration
+# sort des bornes mesurées (tools/r7_bornes.json). Aucune donnée externe : CSV du dépôt uniquement.
+# Ne commit rien et n'écrit pas dans docs/ (sortie dans $RUNNER_TEMP). Indépendant de qsc.yml et loto.yml.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  r7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: numpy (seule dépendance, cache pip)
+        run: python3 -m pip install "numpy==2.*"
+      - name: Rejeu de la validation
+        run: python3 tools/validation_r7.py --out "$RUNNER_TEMP/validation_r7.json"
+      - name: Bornes de calibration
+        run: python3 tools/check_r7_bornes.py "$RUNNER_TEMP/validation_r7.json"
