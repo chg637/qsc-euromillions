@@ -100,7 +100,26 @@ def run():
     t("R7 fit numéros : ρ recouvré à ±0,05", err < 0.05)
     t("R7 fit numéros : R² élevé sur synthétique", fn["r2"] > 0.9)
     t("R7 fit : trop peu de points → None", P.fit_numbers({k: v for k, v in list(synth_prizes.items())[:100]}, synth_draws) is None)
-    t("R7 estimate : fichier absent → None", P.estimate("/nonexistent.csv", synth_draws) is None)
+    t("R7 estimate : fichier absent, pas de table gelée → None (proxy)", P.estimate("/nonexistent.csv", synth_draws, gelee_path="/nonexistent.json") is None)
+
+    # --- chantier 5 : repli sur la dernière table R7 gelée (et non plus sur le proxy UK)
+    import json as _json, os as _os, tempfile as _tf
+    gel = P.estimate("/nonexistent.csv", synth_draws)
+    t("R7 repli : fichier de gagnants absent → table gelée du dépôt", gel is not None and gel["meta"].get("repli_gele") is True and "gelée" in gel["source"])
+    t("R7 repli : table gelée complète (50 numéros, 12 étoiles)", gel is not None and sorted(gel["nums"]) == list(range(1, 51)) and sorted(gel["stars"]) == list(range(1, 13)))
+    t("R7 repli : échantillon trop court → table gelée", P.estimate("/nonexistent.csv", synth_draws[:50]) is not None)
+    with _tf.TemporaryDirectory() as _td:
+        _bad = _os.path.join(_td, "g.json")
+        open(_bad, "w").write("{pas du json")
+        t("R7 repli : table gelée illisible → None (proxy en dernier recours)", P.charger_gelee(_bad) is None)
+        open(_bad, "w").write(_json.dumps({"genere_avec_gagnants_jusqu_au": "2026-01-01", "nums": {"1": 1.0}, "stars": {"1": 1.0}}))
+        t("R7 repli : table gelée incomplète → None", P.charger_gelee(_bad) is None)
+        _g = P.geler(synth_prizes, synth_draws, None)
+        t("R7 gel : table produite par geler() rechargeable à l'identique",
+          _g is not None and (open(_bad, "w").write(_json.dumps(_g)) or True) and
+          all(abs(P.charger_gelee(_bad)["nums"][n] - fn["rho"][n]) < 1e-4 for n in q.ALL_NUMS))
+    t("R7 repli : table gelée acceptée par set_popularity", (q.set_popularity(gel), "gelée" in q.POP["source"])[1])
+    q.set_popularity(None)
 
     # --- nombre de grilles
     for j, expected in [(17,0),(89.6,0),(99.9,0),(100,2),(130,2),(150,3),(199,3),(200,4),(250,4)]:   # v4.6 : rien sous 100 M€
