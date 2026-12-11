@@ -166,18 +166,16 @@ def tests_run_complet():
         t("run avec registre illisible : livrable produit (code 0)", p.returncode == 0 and L is not None)
         t("run avec registre illisible : aucune grille, motif explicite, alerte", L and L["n_grilles"] == 0 and "registre illisible" in (L["mise"]["motif_sans_grille"] or ""))
         t("run avec registre illisible : le fichier n'est pas touché", open(os.path.join(out, "registre.csv"), encoding="utf-8").read() == abime)
-    # gagnants absents, table précédente disponible
-    with tempfile.TemporaryDirectory() as out:
-        shutil.copy(os.path.join(ROOT, "output", "popularite.json"), os.path.join(out, "popularite.json"))
-        avant = open(os.path.join(out, "popularite.json"), encoding="utf-8").read()
-        p, L = run(out, prizes=os.path.join(out, "absent.csv"))
-        t("R7 non estimable avec table précédente : livrable produit", p.returncode == 0 and L is not None)
-        t("R7 non estimable : alerte, table précédente reprise (pas le proxy UK)",
-          L and any("dernière table R7 saine" in a for a in L["dataset"]["alertes"]) and "proxy" not in L["popularite"]["source"] and L["popularite"].get("repli_table_precedente"))
-        t("R7 non estimable : la dernière table saine n'est pas écrasée", open(os.path.join(out, "popularite.json"), encoding="utf-8").read() == avant)
-    with tempfile.TemporaryDirectory() as out:
-        p, L = run(out, prizes=os.path.join(out, "absent.csv"))
-        t("R7 non estimable sans table précédente : proxy UK, alerte explicite", p.returncode == 0 and L and any("proxy UK" in a for a in L["dataset"]["alertes"]))
+    # gagnants absents : depuis la PR 37, repli sur la table R7 gelée du dépôt (plus de proxy UK), avec ou sans table précédente
+    for avec_precedente in (True, False):
+        with tempfile.TemporaryDirectory() as out:
+            if avec_precedente:
+                shutil.copy(os.path.join(ROOT, "output", "popularite.json"), os.path.join(out, "popularite.json"))
+            p, L = run(out, prizes=os.path.join(out, "absent.csv"))
+            nom = "avec" if avec_precedente else "sans"
+            t(f"R7 non estimable {nom} table précédente : livrable produit", p.returncode == 0 and L is not None)
+            t(f"R7 non estimable {nom} table précédente : table R7 gelée reprise (pas le proxy UK)",
+              L and L["popularite"].get("repli_gele") and "proxy" not in L["popularite"]["source"] and not L["popularite"]["estimee"])
     # jackpot fourni non fini
     with tempfile.TemporaryDirectory() as out:
         p, L = run(out, jackpot="nan")
