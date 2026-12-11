@@ -26,3 +26,5 @@ jobs:
         run: python3 test_loto.py
       - name: Golden (rejeu à l'identique sur données figées)
         run: python3 tests/test_golden.py
+      - name: Propriétés (grilles valides, règle de mise, budget)
+        run: python3 tests/test_proprietes.py

@@ -27,6 +27,11 @@ GAMES = {
                          csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
     "loto": dict(jackpot="5",
                  csv="loto_MASTER.csv", prizes="loto_PRIZES.csv"),
+    # Audit chantier 4 : la règle de mise par palier doit rester visible dans la sortie complète.
+    "euromillions_200": dict(jeu="euromillions", jackpot="200",       # palier maximal : 4 grilles
+                             csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
+    "euromillions_sous_seuil": dict(jeu="euromillions", jackpot="99",  # sous 100 M€ : 0 grille, livrable publié quand même
+                                    csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
 }
 COMPARED = ["latest.json", "registre.csv"]
 
@@ -34,7 +39,7 @@ COMPARED = ["latest.json", "registre.csv"]
 def run_game(name, out):
     g = GAMES[name]
     # Passe par le point d'entrée unique : prouve qu'il équivaut aux anciens appels directs.
-    cmd = [sys.executable, os.path.join(ROOT, "qsc.py"), "run", name,
+    cmd = [sys.executable, os.path.join(ROOT, "qsc.py"), "run", g.get("jeu", name),
            "--csv", os.path.join(DATA, g["csv"]), "--prizes", os.path.join(DATA, g["prizes"]),
            "--out", out, "--today", TODAY, "--jackpot", g["jackpot"],
            "--no-fdj", "--n-sim", N_SIM, "--autre-registre", os.path.join(out, "_aucun.csv")]

@@ -356,7 +356,7 @@ def build_html(R):
 {plancher_html}
 <div class="grid">{cards}</div>
 <p class="k">{q.EQUIVALENCE}</p>
-<p class="k"><b>Sélection v4.0</b> : univers = les {100*R['selection']['quantile']:.0f} % de grilles les moins jouées ({fmt_int(R['selection']['univers_grilles'])} sur {fmt_int(R['selection']['total_grilles'])}, popularité moyenne ≤ {R['selection']['seuil_gp']:.3f} vs 1,00 pour la grille moyenne), hors motifs sur-joués ; étoiles = {len(R['selection']['etoiles_univers'])} paires du quart le moins joué. Les grilles sont tirées <b>uniformément</b> dans cet univers (seed {R['seed']}) : aucun modèle ne les choisit, parce qu'aucun modèle ne fait mieux que le hasard (voir diagnostic). Cela ne change pas la probabilité de gagner, seulement le partage attendu si la grille gagne.</p>
+<p class="k"><b>Sélection v4.0</b> : univers = les {100*R['selection']['quantile']:.0f} % de grilles les moins jouées ({fmt_int(R['selection']['univers_grilles'])} sur {fmt_int(R['selection']['total_grilles'])}, popularité moyenne ≤ {R['selection']['seuil_gp']:.3f} vs 1,00 pour la grille moyenne), hors motifs sur-joués ; étoiles = {len(R['selection']['etoiles_univers'])} paires parmi les {100*q.STAR_QUANTILE:.0f} % les moins jouées. Les grilles sont tirées <b>uniformément</b> dans cet univers (seed {R['seed']}) : aucun modèle ne les choisit, parce qu'aucun modèle ne fait mieux que le hasard (voir diagnostic). Cela ne change pas la probabilité de gagner, seulement le partage attendu si la grille gagne.</p>
 <p class="k"><b>Mise</b> : règle {R['mise']['regle']} ; budget {fmt_eur(c['budget_eur'])} par an tous jeux confondus, dépensé {fmt_eur(c['depense_annee_eur'])} en {c['annee']} (dont {fmt_eur(c['depense_autres_jeux_eur'])} au Loto, grilles de ce run comprises), reste {fmt_eur(max(0, c['budget_eur'] - c['depense_annee_eur']))}.</p>
 {popularity_html(R['popularite'])}
 
@@ -398,7 +398,7 @@ def build_chat(R):
             f"Jackpot {R['jackpot']['meur']:.0f} M€ ({R['jackpot']['source']}) → {len(R['grilles'])} grille(s) ({R['mise']['regle']})"
             + (f" (plancher n_grilles = {R['n_grilles_plancher']})" if R.get("n_grilles_plancher") else "") + f"\n\n{g}\n\n"
             f"{q.EQUIVALENCE}\n"
-            f"Sélection : tirage uniforme (seed) parmi les {100*R['selection']['quantile']:.0f} % de grilles les moins jouées, étoiles du quart le moins joué. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard ({R['backtest']['verdict']})\n"
+            f"Sélection : tirage uniforme (seed) parmi les {100*R['selection']['quantile']:.0f} % de grilles les moins jouées, étoiles parmi les {100*q.STAR_QUANTILE:.0f} % de paires les moins jouées. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard ({R['backtest']['verdict']})\n"
             f"Popularité : {R['popularite']['source']}"
             + (f" — {R['popularite']['n_tirages_nums']} tirages ; étoiles les moins jouées : {', '.join(str(s) for s in R['popularite']['stars_tries'][:4])}.\n" if R['popularite']['estimee'] else " (repli : table estimée indisponible ce run).\n")
             + f"Budget : {c['depense_annee_eur']:.2f} € dépensés en {c['annee']} sur {c['budget_eur']:.0f} € (dont {c['depense_autres_jeux_eur']:.2f} € au Loto).\n"
