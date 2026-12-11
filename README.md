@@ -27,6 +27,7 @@ python3 qsc.py test                       # tests des deux jeux + golden
 | `popularite.py` | R7 : popularité relative des numéros et étoiles estimée sur les gagnants par rang (ratio 3 num./2 num., 2 ét./1 ét.), stdlib. |
 | `qsc_euromillions.py` | Module : univers impopulaire (décile le moins populaire des C(50,5) sous la table R7, repli table R7 gelée), **tirage uniforme par seed** dans cet univers (A1), règle de mise 1/2/3/4 grilles sous budget annuel de 520 € (A2), 6 selectors backtestés en walk-forward step 1 à titre de diagnostic (null hypergéométrique exacte + max-statistic), étoiles par ère de pool 9/11/12, checklist. Plus de porteur, de rotation ni de consensus depuis l'audit du 04/11/2026. Les versions antérieures (v36 à v39) sont rangées dans `archive/`. |
 | `test_euromillions.py` | Tests unitaires (`python3 test_euromillions.py`). |
+| `tools/bilan_registre.py` | Hors pipeline (stdlib, lecture seule) : bilan en euros du registre par jeu et par régime, puissance statistique du registre. |
 | `tools/analyse_etoiles.py` | Hors pipeline (stdlib) : biais de l'univers d'étoiles, options de correctif chiffrées. Rejeu : `python3 tools/analyse_etoiles.py` ; rapport `docs/audit-2026-12/chantier2_etoiles.md`. |
 | `tools/validation_r7.py` | Hors pipeline (numpy) : validation de R7 hors échantillon (R², pente de calibration, stabilité, linéarisation, combinaison tirée, étoiles). Rejeu : `python3 tools/validation_r7.py` ; rapport dans `docs/audit-2026-12/chantier1_calibration_r7.md`. |
 | `tools/check_r7_bornes.py`, `tools/r7_bornes.json` | CI (`.github/workflows/r7-validation.yml`, chaque PR) : rejoue `validation_r7.py` et échoue si la pente de calibration ou le R² hors échantillon sortent des bornes mesurées. Stdlib, numpy installé par le workflow. |
@@ -53,6 +54,16 @@ python3 test_euromillions.py
 python3 update_master.py            # ~15 s, dépend de l'API
 python3 run_qsc.py [--jackpot 95] [--no-fdj]   # ~30 s (5 000 simulations null)
 ```
+
+## Registre d'évaluation à l'avance et ce qu'il peut prouver
+
+`output/registre.csv` (EuroMillions) et `loto/output/registre.csv` (Loto) sont les registres d'évaluation à l'avance. Chaque grille y est écrite par le run du jour **avant** le tirage (ligne sans résultat, `run_date` inférieure ou égale à `draw_date`, commit daté avant le tirage de 20 h dans l'historique Git). Le run suivant la rapproche du tirage réel : numéros et étoiles trouvés, rang, gain réel, gagnants observés et attendus. La mise est le prix de la grille (2,50 € EuroMillions, 2,20 € Loto). Rien n'est réécrit après coup : le registre est append-only.
+
+Bilan en euros, par jeu et par régime (avant et après la v4.0) : `python3 tools/bilan_registre.py` (lecture seule).
+
+**Ce que ce registre ne peut pas démontrer.** Avec une centaine de tirages par an, aucun gain ne peut être démontré, ni même un avantage. Le gain d'une grille a un écart-type d'environ 100 € hors jackpot (calculé) ; l'avantage espéré de la méthode est de l'ordre de 0,04 € par grille (supposé, chantiers 1 et 2 de l'audit de 12/2026). Le détecter demanderait de l'ordre de 50 millions de grilles. La probabilité de gagner le jackpot reste de 1 chance sur 139 838 160 par grille. Le registre peut seulement attester du **comportement du moteur** (grilles écrites à l'avance, règle de mise respectée, budget respecté, gains et pertes enregistrés tels quels), pas d'un résultat.
+
+Limite : la date d'un commit est celle de l'auteur ; la preuve de l'avance est l'heure de réception de la poussée par GitHub, à consulter dans l'historique du dépôt.
 
 ## QSC Loto (dossier `loto/`) — v2.0
 
