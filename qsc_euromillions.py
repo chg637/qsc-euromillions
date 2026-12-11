@@ -6,7 +6,7 @@ Chantier du 05/11/2026, suite à l'audit indépendant du 04/11/2026. Changements
       (p global 0,67 sur 1 844 points), que le classement n'a aucune stabilité temporelle
       (Spearman 0,37 entre moitiés) et que la rotation ne change rien (±1 écart-type de zéro).
       La grille est désormais tirée UNIFORMÉMENT, par seed déterministe, dans l'univers des 10 %
-      de grilles les moins jouées (table R7), étoiles dans le quart le moins joué. Le backtest
+      de grilles les moins jouées (table R7), étoiles dans le quart le moins joué (moitié depuis l'audit de 12/2026, voir qsc_games). Le backtest
       reste calculé et publié comme DIAGNOSTIC, il ne pilote plus rien.
   A2  nombre de grilles = 1 par défaut, 2 à partir de 100 M€, 3 à 150 M€, 4 à 200 M€, borné par
       un budget annuel (BUDGET_EUR). Décision de Charles du 05/11/2026.
@@ -326,7 +326,7 @@ def expected_cowinners(nums, stars=None, n_tickets=25_000_000):
 # hors motifs pénalisés. Calculé une fois par table de popularité (~1 s), indépendant des tirages.
 
 IMPOP_QUANTILE = _G.impop_quantile
-STAR_QUANTILE = _G.bonus_quantile        # R8 : quart le moins populaire des paires d'étoiles
+STAR_QUANTILE = _G.bonus_quantile        # R8 : moitié la moins populaire des paires d'étoiles (quart jusqu'à v4.6, voir qsc_games)
 
 def impopular_universe(quantile=IMPOP_QUANTILE):
     """Retourne (grilles, seuil_gp, n_total). Les grilles sont triées, popularité croissante."""
@@ -344,7 +344,7 @@ def impopular_universe(quantile=IMPOP_QUANTILE):
     return res
 
 def star_universe(pool=12, quantile=STAR_QUANTILE):
-    """R8 — paires d'étoiles du quart le moins populaire (table en vigueur), triées popularité
+    """R8 — paires d'étoiles de la fraction STAR_QUANTILE la moins populaire (table en vigueur), triées popularité
        croissante. Au moins 3 paires pour que deux grilles d'un run n'aient jamais la même."""
     pairs = sorted(itertools.combinations(_stars_of(pool), 2),
                    key=lambda p: star_popularity(p[0]) * star_popularity(p[1]) if pool == 12

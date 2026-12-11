@@ -135,7 +135,27 @@ def run():
     t("fit numéros : ρ à ±0,06", max(abs(fn["rho"][n] - rho[n]) for n in q.ALL_NUMS) < 0.06)
     t("fit Chance : 600 points", fc is not None and fc["n_draws"] == 600)
     t("fit Chance : ρ à ±0,05", max(abs(fc["rho"][c] - rhoc[c]) for c in q.ALL_CHANCE) < 0.05)
-    t("fichier absent → None", P.estimate("/nonexistent.csv", synth) is None)
+    t("fichier absent, pas de table gelée → None (proxy)", P.estimate("/nonexistent.csv", synth, gelee_path="/nonexistent.json") is None)
+
+    # repli sur la dernière table gelée (et non plus sur le proxy)
+    import json as _json, os as _os, tempfile as _tf
+    gel = P.estimate("/nonexistent.csv", synth)
+    t("repli : fichier de gagnants absent → table gelée du dépôt", gel is not None and gel["meta"].get("repli_gele") is True and "gelée" in gel["source"])
+    t("repli : table gelée complète (49 numéros, 10 Chance)", gel is not None and sorted(gel["nums"]) == list(range(1, 50)) and sorted(gel["chance"]) == list(range(1, 11)))
+    t("repli : échantillon trop court → table gelée", P.estimate("/nonexistent.csv", synth[:50]) is not None)
+    with _tf.TemporaryDirectory() as _td:
+        _bad = _os.path.join(_td, "g.json")
+        open(_bad, "w").write("{pas du json")
+        t("repli : table gelée illisible → None", P.charger_gelee(_bad) is None)
+        open(_bad, "w").write(_json.dumps({"genere_avec_gagnants_jusqu_au": "2026-01-01", "nums": {"1": 1.0}, "chance": {"1": 1.0}}))
+        t("repli : table gelée incomplète → None", P.charger_gelee(_bad) is None)
+        _g = P.geler(prizes, synth)
+        t("gel : table produite par geler() rechargeable à l'identique",
+          _g is not None and (open(_bad, "w").write(_json.dumps(_g)) or True) and
+          all(abs(P.charger_gelee(_bad)["nums"][n] - fn["rho"][n]) < 1e-4 for n in q.ALL_NUMS))
+    q.set_popularity(gel)
+    t("repli : table gelée acceptée par set_popularity", "gelée" in q.POP["source"])
+    q.set_popularity(None)
 
     # checklist
     fp = {"n": 2819}; html = q.DISCLAIMER + q.EQUIVALENCE + " 2819 seed 20261014"; chat = q.DISCLAIMER + " .. " + q.DISCLAIMER

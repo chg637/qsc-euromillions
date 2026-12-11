@@ -62,6 +62,7 @@ def main(argv):
         if cible in ("tout", "golden"):
             rcs.append(subprocess.run([sys.executable, os.path.join(ROOT, "tests", "test_golden.py")], cwd=ROOT).returncode)
             rcs.append(subprocess.run([sys.executable, os.path.join(ROOT, "tests", "test_garde_fous.py")], cwd=ROOT).returncode)
+            rcs.append(subprocess.run([sys.executable, os.path.join(ROOT, "tests", "test_proprietes.py")], cwd=ROOT).returncode)
         return 0 if all(rc == 0 for rc in rcs) else 1
     return usage()
 

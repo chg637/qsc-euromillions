@@ -76,7 +76,7 @@ Après la restitution texte, publie **systématiquement** un artefact avec l'out
 - **EV nette théorique** : espérance de gain d'une grille (rang 1 avec partage Poisson aux ventes prévues pour le jackpot et le jour du tirage, rangs 2-13 aux montants moyens) moins 2,50 €. Toujours négative : de −1,9 € à 17 M€ à −0,5 € au plafond.
 - **Partage observé** : sur les rangs atteints par les grilles jouées, gagnants réels / gagnants attendus sous jeu uniforme. C'est la seule mesure du levier anti-partage ; il faut des dizaines de rangs atteints pour qu'elle dise quelque chose.
 - **Budget** : 520 € par an tous tirages confondus (décision du 05/11/2026). Le pipeline publie sans grille une fois le budget atteint.
-- **Popularité estimée (R7)** : effet de chaque numéro/étoile sur le ratio gagnants à 3 numéros / à 2 numéros (resp. 2 étoiles / 1 étoile) sur le pool européen, 1 600+ tirages ; ×1,00 = moyenne. Si `popularite.estimee` est false, le run a utilisé le proxy UK de repli : le dire.
+- **Popularité estimée (R7)** : effet de chaque numéro/étoile sur le ratio gagnants à 3 numéros / à 2 numéros (resp. 2 étoiles / 1 étoile) sur le pool européen, 1 600+ tirages ; ×1,00 = moyenne. Si `popularite.estimee` est false, l'estimation du run a échoué : si `popularite.repli_gele` est true, le run a utilisé la dernière table R7 gelée du dépôt (`gelee_jusqu_au`), sinon le proxy UK en dernier recours : le dire.
 - **Pool étoiles** : 9 étoiles jusqu'au 06/05/2011, 11 jusqu'au 23/09/2016, 12 depuis. Le backtest étoiles en tient compte ; sans cette correction, « fréquence » affiche un faux signal.
 
 ## §CE QUE TU NE FAIS PAS
