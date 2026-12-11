@@ -6,12 +6,14 @@ Aucun fichier du moteur n'est modifié : impact sur la sortie du moteur = aucun.
 
 ## Ce qui est simulé (exact, indépendant de tout modèle de joueurs)
 
+Précision après relecture : l'univers compte 188 214 grilles, soit 8,9 % de C(50,5) et non 10 % (les grilles à motif pénalisé en sont exclues). Fréquences exactes : de 1,05 % (le 7) à 28,0 % (le 36).
+
 20 000 grilles produites par `draw_grids`.
 
 | Mesure | Résultat | Attendu si uniforme |
 |---|---|---|
 | Fréquence d'un numéro | de 1,0 % (le 7) à 27,6 % (le 36) | 10 % |
-| Numéros sous 2 % / au-dessus de 15 % | 4 / 13 | 0 / 0 |
+| Numéros sous 2 % / au-dessus de 15 % | 4 / 13 (calcul exact après relecture du combinatoricien : 5 / 13, les numéros 7, 11, 12, 13, 17 ; le 17 est à 2,09 % en simulation, écart d'échantillon) | 0 / 0 |
 | Plus fréquents | 36, 48, 46, 41, 49, 47 (21 à 28 %) | 10 % |
 | Moins fréquents | 7, 12, 13, 11, 17, 9 (1 à 2 %) | 10 % |
 | Fréquence de l'étoile 12 | **65,3 %** | 16,7 % |
