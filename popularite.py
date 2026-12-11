@@ -24,7 +24,7 @@ SLOPE_NUMS = 0,259, SLOPE_STARS = 0,660. Linéarisation valable pour ρ dans [0,
 Pur stdlib (le workflow GitHub n'a pas numpy). Régression ridge très légère (λ = 1e-6 sur
 les effets, jamais sur l'intercept) pour lever la colinéarité intercept / Σ indicatrices.
 """
-import csv, math, os
+import csv, json, math, os
 from collections import Counter
 
 SLOPE_NUMS = 0.259
@@ -176,17 +176,52 @@ def paires_etoiles_directes(prizes, draws, pool=12, star_pool_fn=None, min_obs=3
     m = sum(moy.values()) / len(moy)
     return {p: v / m for p, v in moy.items()}
 
-def estimate(prizes_path, draws, star_pool_fn=None):
-    """Point d'entrée du pipeline. Retourne une table de popularité prête pour qsc.set_popularity :
-       {"source", "nums": {n: ρ}, "stars": {s: ρ}, "meta": {...}}. Dégrade vers None (proxy) si
-       le fichier manque ou si l'échantillon est trop court — jamais une exception."""
-    prizes = load_prizes(prizes_path)
-    if not prizes:
-        return None
+GELEE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "popularite_gelee.json")
+
+def geler(prizes, draws, star_pool_fn=None):
+    """Chantier 5 : table R7 complète, prête à être enregistrée comme repli (voir tools/geler_table_r7.py).
+       None si l'échantillon est trop court."""
     fn = fit_numbers(prizes, draws)
     fs = fit_stars(prizes, draws, 12, star_pool_fn)
     if fn is None or fs is None:
         return None
+    return {"genere_avec_gagnants_jusqu_au": max(prizes),
+            "periode_numeros": fn["periode"], "n_tirages_numeros": fn["n_draws"], "n_tirages_etoiles": fs["n_draws"],
+            "r2_numeros_en_echantillon": round(fn["r2"], 4),
+            "nums": {str(n): round(v, 4) for n, v in fn["rho"].items()},
+            "stars": {str(s): round(v, 4) for s, v in fs["rho"].items()}}
+
+def charger_gelee(path=None):
+    """Dernière table R7 gelée dans le dépôt, au format de estimate() ; None si absente ou invalide."""
+    path = path or GELEE_PATH
+    try:
+        with open(path, encoding="utf-8") as f:
+            g = json.load(f)
+        nums = {int(k): float(v) for k, v in g["nums"].items()}
+        stars = {int(k): float(v) for k, v in g["stars"].items()}
+        if sorted(nums) != list(range(1, 51)) or sorted(stars) != list(range(1, 13)):
+            return None
+        jusqu = g["genere_avec_gagnants_jusqu_au"]
+        return {"source": f"R7 gelée au {jusqu} (repli)", "nums": nums, "stars": stars,
+                "meta": {"repli_gele": True, "gelee_jusqu_au": jusqu,
+                         "numeros": {"n_draws": g.get("n_tirages_numeros"), "periode": g.get("periode_numeros"),
+                                     "r2": g.get("r2_numeros_en_echantillon", 0.0)},
+                         "etoiles": {"n_draws": g.get("n_tirages_etoiles")},
+                         "slope_nums": SLOPE_NUMS, "slope_stars": SLOPE_STARS}}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+def estimate(prizes_path, draws, star_pool_fn=None, gelee_path=None):
+    """Point d'entrée du pipeline. Retourne une table de popularité prête pour qsc.set_popularity :
+       {"source", "nums": {n: ρ}, "stars": {s: ρ}, "meta": {...}}. Si le fichier de gagnants manque ou si
+       l'échantillon est trop court, repli sur la dernière table R7 gelée du dépôt (chantier 5, remplace le
+       proxy UK, sans valeur prédictive sur l'EuroMillions). None (proxy UK) seulement si cette table manque
+       aussi — jamais une exception."""
+    prizes = load_prizes(prizes_path)
+    fn = fit_numbers(prizes, draws) if prizes else None
+    fs = fit_stars(prizes, draws, 12, star_pool_fn) if prizes else None
+    if fn is None or fs is None:
+        return charger_gelee(gelee_path)
     return {"source": "R7 — gagnants par rang (pool européen)",
             "nums": fn["rho"], "stars": fs["rho"],
             "meta": {"numeros": {k: v for k, v in fn.items() if k not in ("rho",)},

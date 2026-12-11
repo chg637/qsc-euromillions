@@ -192,12 +192,14 @@ def popularity_report(table):
     nums = {n: round(q.popularity(n), 4) for n in q.ALL_NUMS}
     ch = {c: round(q.chance_popularity(c), 4) for c in q.ALL_CHANCE}
     meta = (table or {}).get("meta", {})
-    r = {"source": q.POP["source"], "estimee": table is not None, "nums": nums, "chance": ch,
+    r = {"source": q.POP["source"], "estimee": table is not None and not meta.get("repli_gele"), "nums": nums, "chance": ch,
          "nums_min": min(nums, key=nums.get), "nums_max": max(nums, key=nums.get),
          "chance_tries": sorted(ch, key=ch.get),
          "tranches": {f"{lo}-{hi}": round(sum(nums[n] for n in range(lo, hi+1)) / (hi-lo+1), 3)
                       for lo, hi in [(1, 12), (13, 31), (32, 40), (41, 49)]}}
-    if table is not None:
+    if meta.get("repli_gele"):                        # clés ajoutées seulement dans ce cas : sortie normale inchangée
+        r.update({"repli_gele": True, "gelee_jusqu_au": meta.get("gelee_jusqu_au")})
+    elif table is not None:
         mn, mc = meta.get("numeros", {}), meta.get("chance", {})
         r.update({"n_tirages_nums": mn.get("n_draws"), "n_tirages_chance": mc.get("n_draws"), "periode": mn.get("periode"),
                   "r2_nums": round(mn.get("r2", 0), 3),
@@ -241,8 +243,11 @@ def popularity_html(p):
                f'Tranches : 1-12 ×{p["tranches"]["1-12"]:.2f} · 13-31 ×{p["tranches"]["13-31"]:.2f} · 32-40 ×{p["tranches"]["32-40"]:.2f} · 41-49 ×{p["tranches"]["41-49"]:.2f}. '
                f'Numéro le plus joué : {p["nums_max"]} (×{nums[p["nums_max"]]:.2f}), le moins joué : {p["nums_min"]} (×{nums[p["nums_min"]]:.2f}). '
                f'Chance de la moins à la plus jouée : {" ".join(str(c) for c in p["chance_tries"])}.')
+    elif p.get("repli_gele"):
+        src = (f'{H.escape(p["source"])} — estimation du run impossible (fichier de gagnants absent ou trop court) : '
+               f'dernière table validée, gelée dans le dépôt (gagnants jusqu\'au {p["gelee_jusqu_au"]}).')
     else:
-        src = f'{H.escape(p["source"])} — table estimée indisponible ce run : proxy de repli.'
+        src = f'{H.escape(p["source"])} — table estimée indisponible ce run et table gelée absente : proxy de repli.'
     return (f'<div class="card" style="margin-top:10px"><div class="k"><b>Popularité des numéros et du numéro Chance</b> (×1,00 = moyenne ; rouge = plus joué, vert = moins joué). {src}</div>'
             f'<div style="margin-top:8px;white-space:nowrap;overflow-x:auto">{bars(nums, q.ALL_NUMS, 12)}</div>'
             f'<div style="margin-top:6px;white-space:nowrap">{bars(ch, q.ALL_CHANCE, 22)}</div></div>')
@@ -317,7 +322,7 @@ def build_chat(R):
         or "Aucune grille ce run : budget annuel atteint."
     c = R["registre"]["cumul"]; p = R["popularite"]; tp = c["taux_partage"]
     pop = (f" — {p['n_tirages_nums']} tirages, tranche 1-12 ×{p['tranches']['1-12']:.2f}, 41-49 ×{p['tranches']['41-49']:.2f} ; Chance les moins joués : {', '.join(str(x) for x in p['chance_tries'][:3])}.\n"
-           if p["estimee"] else " (repli : table estimée indisponible ce run).\n")
+           if p["estimee"] else (f" (repli : estimation indisponible ce run, table gelée avec les gagnants jusqu'au {p['gelee_jusqu_au']}).\n" if p.get("repli_gele") else " (repli : table estimée et table gelée indisponibles ce run, proxy).\n"))
     return (f"⚠️ {q.DISCLAIMER}\n\n"
             f"QSC Loto v{q.VERSION} — tirage du {R['draw_date_fr']} · {R['dataset']['n']} tirages · seed {R['seed']}\n"
             f"Jackpot {R['jackpot']['meur']:.0f} M€ ({R['jackpot']['source']}) → {len(R['grilles'])} grille(s) ({R['mise']['regle']})"
