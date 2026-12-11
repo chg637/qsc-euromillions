@@ -28,3 +28,5 @@ jobs:
         run: python3 tests/test_golden.py
       - name: Propriétés (grilles valides, règle de mise, budget)
         run: python3 tests/test_proprietes.py
+      - name: Garde-fous de fiabilité (données périmées, rejets, repli R7)
+        run: python3 tests/test_garde_fous.py
