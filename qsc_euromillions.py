@@ -38,11 +38,11 @@ from qsc_core import (dataset_fingerprint, overlap, popularity_proxy_uk, _normal
 import qsc_games
 from qsc_games import EUROMILLIONS as _G
 
-VERSION = "4.6"   # 05/12/2026 : mise à partir de 100 M€ ; ventes par le fonds, chiffres affichés mesurés ; tirage des grilles inchangé
+VERSION = "4.7"   # 15/12/2026 : retour à 1 grille minimum à chaque tirage (seuil de 100 M€ de la v4.6 retiré) ; tirage des grilles inchangé
 PRIX_GRILLE = _G.prix_grille
 BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR     # plafond annuel de mise, décision du 05/11/2026
 PALIERS_MEUR = qsc_games.PALIERS_MEUR        # +1 grille à chaque palier franchi
-JACKPOT_MIN_MEUR = _G.jackpot_min_meur       # v4.6 : aucune grille sous ce jackpot (décision du 05/12/2026)
+JACKPOT_MIN_MEUR = _G.jackpot_min_meur       # None depuis la v4.7 : pas de seuil (la v4.6 en avait un à 100 M€)
 ALL_NUMS = list(range(1, _G.n_pool + 1))
 ALL_STARS = list(range(1, _G.bonus_pool + 1))
 BASELINE = _G.k_pick * _G.k_pick / _G.n_pool   # E[matches numéros] hypergéométrique = 0.5
@@ -503,8 +503,8 @@ def draw_grids(seed, n, universe=None, star_univ=None, max_ov=2):
     return out
 
 def n_grids_regle(jackpot_meur):
-    """v4.6 : aucune grille sous JACKPOT_MIN_MEUR ; au-delà, 1 grille +1 par palier franchi
-       (PALIERS_MEUR), soit 2 à 100 M€, 3 à 150 M€, 4 à 200 M€."""
+    """1 grille, +1 par palier franchi (PALIERS_MEUR), soit 2 à 100 M€, 3 à 150 M€, 4 à 200 M€.
+       Si JACKPOT_MIN_MEUR est défini (v4.6), aucune grille sous ce seuil ; None depuis la v4.7."""
     if JACKPOT_MIN_MEUR is not None and jackpot_meur < JACKPOT_MIN_MEUR:
         return 0
     return _core.n_grids_regle(jackpot_meur, PALIERS_MEUR)

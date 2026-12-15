@@ -19,8 +19,8 @@ Toute proposition doit se rattacher à l'un de ces trois leviers, sinon elle est
 ## Règles de mise en vigueur (ne pas modifier sans demande explicite)
 
 - Budget plafonné à 520 euros par an, tous jeux confondus.
-- EuroMillions : aucune grille sous 100 M€ de jackpot, 2 grilles à 100 M€, 3 à 150 M€, 4 à 200 M€.
-- Loto : règle inchangée, grille sous le seuil possible sur demande explicite.
+- EuroMillions : 1 grille à chaque tirage au minimum (décision de Charles du 15/12/2026, qui remplace le seuil de 100 M€ de la v4.6), 2 grilles à 100 M€, 3 à 150 M€, 4 à 200 M€.
+- Loto : règle inchangée.
 - Une demande ponctuelle de Charles (ex. 5 grilles pour un tirage exceptionnel) n'est pas un changement de régime.
 - Grille tirée uniformément dans l'univers des grilles les moins jouées (table R7), sans modèles porteurs ni rotation.
 - Le jackpot officiel est lu sur fdj.fr par le run.

@@ -50,10 +50,11 @@ EUROMILLIONS = GameSpec(
     # Audit chantier 2 (12/2026) : 0,25 (17 paires) mettait l'étoile 12 dans 65 % des grilles ; 0,50 (33 paires)
     # la ramène à 33 % pour 0,004 € par grille de perte attendue (docs/audit-2026-12/chantier2_etoiles.md).
     bonus_quantile=0.50,
-    # Décision du 05/12/2026 (audit) : aucune grille sous 100 M€. La perte par euro misé va de 0,74 à
-    # 17 M€ à 0,52 à 100 M€ puis 0,16 à 250 M€ ; sur 2023-2026, ne plus jouer sous 100 M€ la fait passer
-    # de 0,52 [0,49 ; 0,54] à 0,35 [0,32 ; 0,37] en moyenne. Propre à l'EuroMillions : le Loto n'a pas de seuil.
-    jackpot_min_meur=100.0,
+    # Seuil de jackpot : aucun. La v4.6 (05/12/2026, audit) avait mis 100.0 : aucune grille sous 100 M€, parce que
+    # la perte par euro misé va de 0,74 à 17 M€ à 0,52 à 100 M€ puis 0,16 à 250 M€ (0,52 -> 0,35 en moyenne sur
+    # 2023-2026). Charles a rétabli le 15/12/2026 sa règle d'origine : 1 grille à chaque tirage, +1 à chaque palier.
+    # Le champ reste disponible : remettre 100.0 ici rétablit la v4.6.
+    jackpot_min_meur=None,
 )
 
 LOTO = GameSpec(

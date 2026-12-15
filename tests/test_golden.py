@@ -23,14 +23,14 @@ TODAY = "2026-11-20"
 N_SIM = "300"
 
 GAMES = {
-    "euromillions": dict(jackpot="120",      # v4.6 : au-dessus du seuil de 100 M€, pour que le golden tire des grilles
+    "euromillions": dict(jackpot="120",      # 2 grilles au premier palier
                          csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
     "loto": dict(jackpot="5",
                  csv="loto_MASTER.csv", prizes="loto_PRIZES.csv"),
     # Audit chantier 4 : la règle de mise par palier doit rester visible dans la sortie complète.
     "euromillions_200": dict(jeu="euromillions", jackpot="200",       # palier maximal : 4 grilles
                              csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
-    "euromillions_sous_seuil": dict(jeu="euromillions", jackpot="99",  # sous 100 M€ : 0 grille, livrable publié quand même
+    "euromillions_sous_seuil": dict(jeu="euromillions", jackpot="99",  # juste sous le premier palier : 1 grille (v4.7, pas de seuil)
                                     csv="euromillions_MASTER.csv", prizes="euromillions_PRIZES.csv"),
 }
 COMPARED = ["latest.json", "registre.csv"]

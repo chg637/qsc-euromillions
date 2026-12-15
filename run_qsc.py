@@ -575,15 +575,18 @@ def main():
     deja_ce_tirage = sum(1 for r in rows if r["draw_date"] == draw_iso)
     depense = cum_avant["depense_annee_eur"] - q.PRIX_GRILLE * deja_ce_tirage   # un re-run ne compte pas deux fois ses grilles
     n = q.n_grids(jp["meur"], plancher=a.n_grilles, depense_annee=depense)
-    regle_txt = (f"aucune grille sous {q.JACKPOT_MIN_MEUR:.0f} M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ "
-                 f"({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
+    if q.JACKPOT_MIN_MEUR is None:
+        regle_txt = (f"1 grille, +1 à 100, 150 et 200 M€ ({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
+    else:
+        regle_txt = (f"aucune grille sous {q.JACKPOT_MIN_MEUR:.0f} M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ "
+                     f"({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
     if not registre_ok:
         n = 0
     motif = None
     if not registre_ok:
         motif = "registre illisible : la dépense de l'année n'est pas vérifiable, aucune grille ce run (voir les alertes)"
     elif n == 0:
-        if q.n_grids_regle(jp["meur"]) == 0 and not a.n_grilles:
+        if q.JACKPOT_MIN_MEUR is not None and q.n_grids_regle(jp["meur"]) == 0 and not a.n_grilles:
             motif = (f"jackpot de {jp['meur']:.0f} M€ sous le seuil de {q.JACKPOT_MIN_MEUR:.0f} M€ "
                      + ("(règle de mise du 05/12/2026)" if jp.get("fiable") else
                         "(règle de mise du 05/12/2026) — ATTENTION, jackpot estimé et non lu sur fdj.fr : à confirmer avec le montant officiel"))
