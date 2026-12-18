@@ -66,11 +66,11 @@ def props_loto():
     t("[Loto] déterministe par graine", ok["determ"])
 
 def regle_et_budget():
-    # EuroMillions v4.6 : 0 sous 100 M€, 2 à 100, 3 à 150, 4 à 200, plafonné à 4
-    cas = [(0, 0), (17, 0), (99.99, 0), (100, 2), (149.99, 2), (150, 3), (199.99, 3), (200, 4), (250, 4), (1000, 4)]
+    # EuroMillions v4.7 : 1 grille minimum, 2 à 100 M€, 3 à 150, 4 à 200, plafonné à 4
+    cas = [(0, 1), (17, 1), (99.99, 1), (100, 2), (149.99, 2), (150, 3), (199.99, 3), (200, 4), (250, 4), (1000, 4)]
     t("[EM] règle de mise par palier, bornes exactes", all(E.n_grids_regle(j) == n for j, n in cas))
     t("[EM] règle monotone en jackpot", all(E.n_grids_regle(j) <= E.n_grids_regle(j + 1) for j in range(0, 400)))
-    t("[EM] paliers lus dans qsc_games (100, 150, 200) et seuil 100", E.PALIERS_MEUR == (100, 150, 200) and E.JACKPOT_MIN_MEUR == 100.0)
+    t("[EM] paliers lus dans qsc_games (100, 150, 200), pas de seuil", E.PALIERS_MEUR == (100, 150, 200) and E.JACKPOT_MIN_MEUR is None)
     # Loto : 1 grille, +1 aux mêmes paliers
     cas_l = [(0, 1), (99.99, 1), (100, 2), (149.99, 2), (150, 3), (199.99, 3), (200, 4), (1000, 4)]
     t("[Loto] règle de mise par palier, bornes exactes", all(L.n_grids_regle(j) == n for j, n in cas_l))
