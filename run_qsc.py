@@ -15,6 +15,8 @@ import argparse, csv, json, os, re, sys, math, html as H, urllib.request, urllib
 from datetime import date, timedelta
 import qsc_euromillions as q
 import popularite as P
+import qsc_games as G
+import registre_commun as RC
 
 # ------------------------------------------------------------------ registre (A4 : en euros)
 
@@ -30,37 +32,17 @@ def p_rank(k, s, pool=12):
     return (math.comb(5, k) * math.comb(45, 5 - k) / math.comb(50, 5)) * \
            (math.comb(2, s) * math.comb(pool - 2, 2 - s) / math.comb(pool, 2))
 
-class RegistreInvalide(Exception):
-    """Registre illisible (en-tête modifié, ligne tronquée). Le fichier n'est alors jamais réécrit."""
+RegistreInvalide = RC.RegistreInvalide      # même exception pour les deux jeux (registre_commun.py)
 
 def load_registre(path):
-    """Audit 12/2026 : lecture stricte. Une colonne inconnue (renommée) ou une ligne incomplète lève
-       RegistreInvalide, parce qu'une réécriture ferait disparaître des gains en silence."""
-    if not os.path.exists(path): return []
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        rd = csv.DictReader(f, delimiter=";")
-        champs = rd.fieldnames or []
-        inconnus = [c for c in champs if c not in REG_FIELDS]
-        manquants = [c for c in ("draw_date", "grid", "nums") if c not in champs]
-        if inconnus or manquants:
-            raise RegistreInvalide(f"en-tête du registre modifié (inconnues : {inconnus}, manquantes : {manquants})")
-        rows = []
-        for i, r in enumerate(rd, start=2):
-            if None in r or any(v is None for v in r.values()):
-                raise RegistreInvalide(f"ligne {i} du registre incomplète ou trop longue")
-            rows.append(r)
-    for r in rows:                       # lignes des versions antérieures : colonnes absentes → vides
-        for k in REG_FIELDS: r.setdefault(k, "")
-    return rows
+    """Lecture stricte (PR de fiabilité 12/2026) : en-tête exact, aucune ligne incomplète, contenu de chaque
+       ligne valide (numéros, étoiles, identifiant, date). Sinon RegistreInvalide : le fichier n'est jamais
+       réécrit, parce qu'une réécriture ferait disparaître des gains en silence. Absent = registre vide."""
+    return RC.lire_registre(path, REG_FIELDS, G.EUROMILLIONS)
 
 def save_registre(path, rows):
     """Écriture atomique : fichier temporaire puis os.replace, jamais de registre à moitié écrit."""
-    tmp = path + ".tmp"
-    with open(tmp, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=REG_FIELDS, delimiter=";", lineterminator="\n", extrasaction="ignore")
-        w.writeheader()
-        for r in rows: w.writerow(r)
-    os.replace(tmp, path)
+    RC.ecrire_atomique(path, REG_FIELDS, rows)
 
 # v4.4 (audit du 05/12/2026) : chaque rang bas reçoit une part fixe des mises, donc montant × gagnants
 # est proportionnel aux ventes (parts stables à 0,05 % près entre rangs). FONDS_BAS_PAR_GRILLE est la
@@ -126,12 +108,16 @@ def reconcile(rows, draws, prizes, prize_amounts):
 
 LOTO_PRIX = 2.20           # prix d'une grille Loto (budget commun, décision du 05/11/2026)
 
+# Colonnes du registre Loto (doit rester identique à loto/run_loto.py:REG_FIELDS ; vérifié par test_garde_fous)
+LOTO_REG_FIELDS = ["run_date", "draw_date", "grid", "model", "nums", "chance", "seed", "jackpot_meur",
+                   "real_nums", "real_chance", "match_nums", "match_chance",
+                   "rang", "gain_eur", "gagnants_rang", "gagnants_attendus_rang"]
+
 def depense_autre_jeu(path, annee, prix):
     """Dépense de l'année dans l'autre jeu (registre Loto) : une grille inscrite = une grille jouée.
-       Fichier absent = 0 €. Le budget de 520 € est annuel et tous jeux confondus."""
-    if not os.path.exists(path): return 0.0
-    with open(path, newline="", encoding="utf-8") as f:
-        return prix * sum(1 for r in csv.DictReader(f, delimiter=";") if (r.get("draw_date") or "")[:4] == str(annee))
+       Fichier absent = 0 €. Fichier illisible (colonne renommée, ligne tronquée, date ou identifiant invalide) :
+       lève RegistreInvalide, car le budget commun de 520 € n'est alors plus vérifiable."""
+    return RC.depense_registre_strict(path, LOTO_REG_FIELDS, annee, prix)
 
 def cumul(rows, annee, autre_depense=0.0):
     played = [r for r in rows if r["match_nums"] != ""]
@@ -533,14 +519,22 @@ def main():
     reg_path = os.path.join(a.out, "registre.csv")
     try:
         rows = load_registre(reg_path); registre_ok = True
-    except RegistreInvalide as e:       # le fichier n'est ni réécrit ni corrigé : budget non vérifiable, aucune grille ce run
-        rows = []; registre_ok = False
-        fp["alertes"].append(f"REGISTRE ILLISIBLE ({e}) : fichier laissé intact, aucune grille ce run")
+    except RegistreInvalide as e:       # le fichier n'est ni réécrit ni corrigé : budget non vérifiable, aucune nouvelle grille
+        # mode dégradé : les grilles déjà figées (et valides) pour CE tirage sont restituées, rien n'est dépensé de nouveau
+        rows = RC.figees_valides(reg_path, REG_FIELDS, G.EUROMILLIONS, draw_iso); registre_ok = False
+        fp["alertes"].append(f"REGISTRE ILLISIBLE ({e}) : fichier laissé intact, aucune nouvelle grille ce run"
+                             + (f" ; {len(rows)} grille(s) déjà figée(s) pour ce tirage restituée(s)" if rows else ""))
     doublons = len(rows) - len({(r["draw_date"], str(r["grid"])) for r in rows})
     if doublons:
         fp["alertes"].append(f"{doublons} ligne(s) du registre en double (même tirage, même numéro de grille) : dépense surestimée, à corriger à la main")
     rapproche = reconcile(rows, draws, prizes, amounts)
-    autre_depense = depense_autre_jeu(a.autre_registre, draw_date.year, LOTO_PRIX)
+    budget_ok = registre_ok
+    try:
+        autre_depense = depense_autre_jeu(a.autre_registre, draw_date.year, LOTO_PRIX)
+    except RegistreInvalide as e:       # registre Loto illisible : budget commun non vérifiable, aucune nouvelle dépense
+        autre_depense = 0.0; budget_ok = False
+        fp["alertes"].append(f"REGISTRE LOTO ILLISIBLE ({e}) : budget commun non vérifiable, aucune nouvelle grille ce run ; "
+                             "registre Loto laissé intact, dépense Loto non comptée dans les montants affichés")
     cum_avant = cumul(rows, draw_date.year, autre_depense=autre_depense)
 
     # R7 : popularité estimée sur les gagnants par rang (repli : table R7 gelée du dépôt, proxy UK en dernier recours)
@@ -580,11 +574,13 @@ def main():
     else:
         regle_txt = (f"aucune grille sous {q.JACKPOT_MIN_MEUR:.0f} M€, puis 2 grilles, 3 à 150 M€ et 4 à 200 M€ "
                      f"({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)")
-    if not registre_ok:
+    if not budget_ok:
         n = 0
     motif = None
     if not registre_ok:
         motif = "registre illisible : la dépense de l'année n'est pas vérifiable, aucune grille ce run (voir les alertes)"
+    elif not budget_ok:
+        motif = "registre Loto illisible : le budget commun n'est pas vérifiable, aucune nouvelle grille ce run (voir les alertes)"
     elif n == 0:
         if q.JACKPOT_MIN_MEUR is not None and q.n_grids_regle(jp["meur"]) == 0 and not a.n_grilles:
             motif = (f"jackpot de {jp['meur']:.0f} M€ sous le seuil de {q.JACKPOT_MIN_MEUR:.0f} M€ "
@@ -652,6 +648,8 @@ def main():
          "chi2": {"stat": round(chi2, 2), "p": round(pchi, 3)},
          "registre": {"rapproche": rapproche, "cumul": cum},
          "disclaimer": q.DISCLAIMER, "equivalence": q.EQUIVALENCE}
+    if not budget_ok:                    # clé présente seulement en mode dégradé : la sortie nominale ne change pas
+        R["mise"]["budget_verifiable"] = False
     R["checklist"] = {"ok": True, "fails": []}
     html_text = build_html(R); chat = build_chat(R)
     okc, fails = q.checklist(html_text, chat, fp, seed)

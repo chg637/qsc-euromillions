@@ -16,6 +16,8 @@ import argparse, csv, json, math, os, re, statistics, sys, urllib.request, html 
 from datetime import date, timedelta
 import qsc_loto as q
 import popularite_loto as P
+import qsc_games                     # qsc_loto a mis la racine du dépôt dans sys.path
+import registre_commun as RC
 
 REG_FIELDS = ["run_date", "draw_date", "grid", "model", "nums", "chance", "seed", "jackpot_meur",
               "real_nums", "real_chance", "match_nums", "match_chance",
@@ -25,19 +27,27 @@ AUTRE_PRIX = 2.50            # prix d'une grille EuroMillions (budget commun)
 
 # ------------------------------------------------------------------ registre (A4 : en euros)
 
+RegistreInvalide = RC.RegistreInvalide
+
+# Colonnes du registre EuroMillions (doit rester identique à run_qsc.py:REG_FIELDS ; vérifié par test_garde_fous)
+EM_REG_FIELDS = ["run_date", "draw_date", "grid", "model", "nums", "stars", "seed", "jackpot_meur",
+                 "real_nums", "real_stars", "match_nums", "match_stars",
+                 "rang", "gain_eur", "gagnants_rang", "gagnants_attendus_rang"]
+
 def load_registre(path):
-    if not os.path.exists(path): return []
-    with open(path, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f, delimiter=";"))
-    for r in rows:                       # lignes de la v1.0 : colonnes absentes → vides
-        for k in REG_FIELDS: r.setdefault(k, "")
-    return rows
+    """Lecture stricte (PR de fiabilité 12/2026) : en-tête exact, aucune ligne incomplète, contenu de chaque
+       ligne valide (numéros, Chance, identifiant, date). Sinon RegistreInvalide : le fichier n'est jamais
+       réécrit. Absent = registre vide. Les colonnes absentes des registres v1.0 sont complétées."""
+    return RC.lire_registre(path, REG_FIELDS, qsc_games.LOTO)
 
 def save_registre(path, rows):
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=REG_FIELDS, delimiter=";", lineterminator="\n", extrasaction="ignore")
-        w.writeheader()
-        for r in rows: w.writerow(r)
+    """Écriture atomique : fichier temporaire puis os.replace, jamais de registre à moitié écrit."""
+    RC.ecrire_atomique(path, REG_FIELDS, rows)
+
+def depense_autre_jeu(path, annee, prix):
+    """Dépense de l'année dans l'autre jeu (registre EuroMillions). Absent = 0 €. Illisible : RegistreInvalide,
+       le budget commun de 520 € n'est alors plus vérifiable."""
+    return RC.depense_registre_strict(path, EM_REG_FIELDS, annee, prix)
 
 def load_amounts(api_dir):
     """Montants par rang (euros) conservés par update_loto.py : {date: {rang: euros}}."""
@@ -265,7 +275,7 @@ def build_html(R):
                     f'<div class="k">somme {g["sum"]} · pairs {g["even"]}/5 · bas {g["low"]}/5 · impopularité {g["anti_share"]:.0f}e percentile · '
                     f'joueurs attendus ×{g["rel_popularity"]:.2f} vs grille moyenne · co-gagnants attendus au rang 1 : {g["cowinners"]:.3f} · '
                     f'EV nette théorique {fmt_eur(g["ev_nette"])}</div></div>'
-                    for g in R["grilles"]) or '<div class="card"><div class="k">Aucune grille ce run : budget annuel atteint.</div></div>'
+                    for g in R["grilles"]) or f'<div class="card"><div class="k">Aucune grille ce run : {H.escape(R["mise"].get("motif_sans_grille") or "budget annuel atteint")}.</div></div>'
     c = R["registre"]["cumul"]; rec = R["registre"]["rapproche"]
     rec_html = ("".join(f'<tr><td>{r["draw_date"]}</td><td>G{r["grid"]}</td><td class="mono">{r["nums"]} C{r["chance"]}</td>'
                         f'<td class="mono">{r["real_nums"]} C{r["real_chance"]}</td><td class="r"><b>{r["match_nums"]}</b> num · Chance {"oui" if r["match_chance"]=="1" else "non"}</td>'
@@ -319,7 +329,7 @@ def build_html(R):
 
 def build_chat(R):
     g = "\n".join(f"G{x['id']} : {fmt_nums(x['nums'])} Chance {x['chance']}  (joueurs attendus ×{x['rel_popularity']:.2f}, EV nette {x['ev_nette']:+.2f} €)" for x in R["grilles"]) \
-        or "Aucune grille ce run : budget annuel atteint."
+        or f"Aucune grille ce run : {R['mise'].get('motif_sans_grille') or 'budget annuel atteint'}."
     c = R["registre"]["cumul"]; p = R["popularite"]; tp = c["taux_partage"]
     pop = (f" — {p['n_tirages_nums']} tirages, tranche 1-12 ×{p['tranches']['1-12']:.2f}, 41-49 ×{p['tranches']['41-49']:.2f} ; Chance les moins joués : {', '.join(str(x) for x in p['chance_tries'][:3])}.\n"
            if p["estimee"] else (f" (repli : estimation indisponible ce run, table gelée avec les gagnants jusqu'au {p['gelee_jusqu_au']}).\n" if p.get("repli_gele") else " (repli : table estimée et table gelée indisponibles ce run, proxy).\n"))
@@ -376,10 +386,21 @@ def main():
     # registre : rapprochement (en euros) + budget commun
     prizes = P.load_prizes(a.prizes)
     amounts = load_amounts(os.path.join(a.out, "api_cache"))
-    reg_path = os.path.join(a.out, "registre.csv"); rows = load_registre(reg_path)
+    reg_path = os.path.join(a.out, "registre.csv")
+    try:
+        rows = load_registre(reg_path); registre_ok = True
+    except RegistreInvalide as e:       # fichier jamais réécrit ni corrigé ; grilles déjà figées pour ce tirage restituées
+        rows = RC.figees_valides(reg_path, REG_FIELDS, qsc_games.LOTO, draw_iso); registre_ok = False
+        fp["alertes"].append(f"REGISTRE ILLISIBLE ({e}) : fichier laissé intact, aucune nouvelle grille ce run"
+                             + (f" ; {len(rows)} grille(s) déjà figée(s) pour ce tirage restituée(s)" if rows else ""))
     rapproche = reconcile(rows, draws, prizes, amounts)
-    autres = load_registre(a.autre_registre)
-    autre_depense = AUTRE_PRIX * sum(1 for r in autres if r["draw_date"][:4] == str(draw_date.year))
+    budget_ok = registre_ok
+    try:
+        autre_depense = depense_autre_jeu(a.autre_registre, draw_date.year, AUTRE_PRIX)
+    except RegistreInvalide as e:       # registre EuroMillions illisible : budget commun non vérifiable, aucune nouvelle dépense
+        autre_depense = 0.0; budget_ok = False
+        fp["alertes"].append(f"REGISTRE EUROMILLIONS ILLISIBLE ({e}) : budget commun non vérifiable, aucune nouvelle grille ce run ; "
+                             "registre EuroMillions laissé intact, dépense EuroMillions non comptée dans les montants affichés")
     depense = depense_registre(rows, draw_date.year, q.PRIX_GRILLE, hors_tirage=draw_iso) + autre_depense
 
     # popularité estimée sur les gagnants par rang
@@ -396,6 +417,12 @@ def main():
     jp = estimate_jackpot(fdj_meta, a.jackpot, draw_date, use_fdj=not a.no_fdj, retard=retard)
     n = q.n_grids(jp["meur"], plancher=a.n_grilles, depense_annee=depense)
     regle_txt = f"1 grille, +1 à 100, 150 et 200 M€ ({q.n_grids_regle(jp['meur'])} pour {jp['meur']:.0f} M€)"
+    motif = None
+    if not budget_ok:                    # budget commun non vérifiable : aucune nouvelle dépense
+        n = 0
+        motif = ("registre illisible : la dépense de l'année n'est pas vérifiable, aucune nouvelle grille ce run (voir les alertes)"
+                 if not registre_ok else
+                 "registre EuroMillions illisible : le budget commun n'est pas vérifiable, aucune nouvelle grille ce run (voir les alertes)")
 
     # grilles : tirage uniforme dans l'univers impopulaire (A1)
     universe, gp_thr, n_total = q.impopular_universe(); ch_univ = q.chance_universe()
@@ -434,7 +461,8 @@ def main():
                      "nums": "-".join(map(str, g["nums"])), "chance": g["chance"], "seed": seed, "jackpot_meur": jp["meur"],
                      "real_nums": "", "real_chance": "", "match_nums": "", "match_chance": "",
                      "rang": "", "gain_eur": "", "gagnants_rang": "", "gagnants_attendus_rang": ""})
-    save_registre(reg_path, rows)
+    if registre_ok:
+        save_registre(reg_path, rows)
     cum = cumul(rows, draw_date.year, autre_depense=autre_depense)
 
     slim = lambda d: {k: {kk: vv for kk, vv in v.items() if kk != "points"} for k, v in d.items()}
@@ -447,6 +475,8 @@ def main():
                       "chance": slim(sb), "chance_meta": smeta},
          "chi2": {"stat": round(chi2, 2), "p": round(pchi, 3)}, "registre": {"rapproche": rapproche, "cumul": cum},
          "disclaimer": q.DISCLAIMER, "equivalence": q.EQUIVALENCE}
+    if not budget_ok:                    # clés présentes seulement en mode dégradé : la sortie nominale ne change pas
+        R["mise"]["budget_verifiable"] = False; R["mise"]["motif_sans_grille"] = motif
     R["checklist"] = {"ok": True, "fails": []}
     html_text = build_html(R); chat = build_chat(R)
     okc, fails = q.checklist(html_text, chat, fp, seed)
