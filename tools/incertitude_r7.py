@@ -59,7 +59,7 @@ OUT_DIR = os.path.join(ROOT, "docs", "audit-2026-12", "pr2")
 SCENARIOS = [("jackpot 20 M, ventes 18 M", 20e6, 18e6), ("jackpot 100 M, ventes 29 M", 100e6, 29e6),
              ("jackpot 150 M, ventes 33 M", 150e6, 33e6), ("jackpot 200 M, ventes 36 M", 200e6, 36e6)]
 GRILLES_AN = (("104 grilles/an (1 par tirage)", 104), ("208 grilles/an (budget 520 EUR tout en EuroMillions)", 208))
-GAMMAS = (-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0, "emp")
+GAMMAS = (-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, "emp")
 ESTIMATEURS = ("E1_R7_brut", "E2_calibre_decile1", "E3_plancher_moteur", "E4_plateau_converti", "E5_extrapolation_log", "E6_plateau_brut_borne_haute")
 
 # ------------------------------------------------------------------ outils
@@ -121,6 +121,10 @@ def build_data():
         po.append(66 * nn[2] / sum(nn) if sum(nn) >= 10_000 else np.nan)
     d.pobsS = np.array(po)
     d.fold_S = {Y: (np.flatnonzero(d.yearS < Y), np.flatnonzero(d.yearS == Y)) for Y in FOLDS_S}
+    d.allS = np.arange(len(S))
+    allr = sorted(rows, key=lambda r: r["date"]); d.nall = len(allr)
+    dN = {r["date"]: i for i, r in enumerate(use)}; dS = {r["date"]: i for i, r in enumerate(S)}
+    d.posN = np.array([dN.get(r["date"], -1) for r in allr]); d.posS = np.array([dS.get(r["date"], -1) for r in allr])
     d.draws, d.prizes, d.rows = draws, prizes, rows
     return d
 
@@ -136,7 +140,7 @@ def combos():
         _COMBOS["C"], _COMBOS["ok"] = C, ~pen
     return _COMBOS["C"], _COMBOS["ok"]
 
-def universe(rho, quantile=0.10, rng=None, n_sample=N_UNIV_SAMPLE):
+def universe(rho, quantile=0.10, rng=None, n_sample=N_UNIV_SAMPLE, hist=False):
     """Univers du moteur pour une table rho : popularité moyenne (produit) et popularité prédite R7 (e5/e2)
        d'un échantillon de ses grilles, vues comme des combinaisons tirées."""
     C, ok = combos()
@@ -148,18 +152,57 @@ def universe(rho, quantile=0.10, rng=None, n_sample=N_UNIV_SAMPLE):
     g = rng if rng is not None else np.random.default_rng(1)
     sel = g.choice(pos, n_sample, replace=False)
     _, r52 = V.exact_stats(rho, [tuple(int(v) + 1 for v in C[i]) for i in sel])
+    if hist:
+        edges = np.linspace(logs.min(), logs.max(), 161)
+        return pn, float(np.mean(r52 / UNIF_R52)), int(keep.sum()), (edges, np.histogram(logs, bins=edges)[0], np.histogram(logs[keep], bins=edges)[0])
     return pn, float(np.mean(r52 / UNIF_R52)), int(keep.sum())
 
-# ------------------------------------------------------------------ une réplique (ou le point, si rng est None)
-def replicate(d, rng, L, placebo=False):
+def jensen(hh, rhoS, kn, ks, pop_num, pop_pair, scen=None):
+    """Sensibilité de la référence « grille de popularité moyenne » (part(lambda x 1)) : part() est convexe, donc
+       l'espérance sur une grille tirée uniformément dans un univers de popularités hétérogènes est plus haute que
+       part(popularité moyenne). Les deux membres de la différence sont ici calculés sur la distribution des popularités :
+       moteur = grilles de l'univers x paires des 33 moins jouées ; référence = toutes les grilles x 66 paires.
+       Dispersion : popularité R7 élevée à la puissance de calibration (kn numéros, ks étoiles), niveau du moteur recalé
+       sur l'estimateur choisi. MODÈLE : indépendance numéros/étoiles."""
+    edges, ha, hk = hh; c = 0.5 * (edges[1:] + edges[:-1])
+    wa, wk = ha / ha.sum(), hk / hk.sum()
+    pp = rhoS[PI] * rhoS[PJ]; U = np.argsort(pp, kind="stable")[:33]
     out = {}
+    for f in (0.5, 1.0, 2.0):          # facteur de dispersion appliqué aux deux exposants de calibration
+        base = np.exp(f * kn * c); pn_all = base / (wa * base).sum()
+        pn_u = pn_all * (pop_num / (wk * pn_all).sum())
+        ppc = pp ** (f * ks); ppc = ppc / ppc.mean(); ppu = ppc[U] * (pop_pair / ppc[U].mean())
+        for i, (_, J, N) in enumerate(scen or SCENARIOS):
+            lam = N * P_JP
+            ref = float((wa * part(lam * pn_all[:, None] * ppc[None, :]).mean(1)).sum())
+            eng = float((wk * part(lam * pn_u[:, None] * ppu[None, :]).mean(1)).sum())
+            rm, em = float(part(lam)), float(part(lam * pop_num * pop_pair))
+            sfx = "" if f == 1.0 else f"_f{f}"
+            out[f"H_ref{sfx}_{i}"], out[f"H_eng{sfx}_{i}"] = ref, eng
+            if f == 1.0: out[f"H_refmoy_{i}"], out[f"H_engmoy_{i}"] = rm, em
+            else: out[f"H_refmoy{sfx}_{i}"], out[f"H_engmoy{sfx}_{i}"] = rm, em
+    return out
+
+# ------------------------------------------------------------------ une réplique (ou le point, si rng est None)
+def replicate(d, rng, L, placebo=False, joint=False):
+    """joint=True : UNE réalisation de blocs de l'historique, partagée par toutes les fenêtres chronologiques et par les
+       estimations numéros/étoiles (au lieu d'un rééchantillonnage indépendant par fenêtre, numéros et étoiles)."""
+    out = {}
+    if joint and rng is not None:
+        pos = resample(rng, np.arange(d.nall), L)
+        sN, sS = d.posN[pos], d.posS[pos]; sN, sS = sN[sN >= 0], sS[sS >= 0]
+        fold_N = {Y: (sN[d.yearN[sN] < Y], sN[d.yearN[sN] == Y]) for Y in FOLDS_N}
+        fold_S = {Y: (sS[d.yearS[sS] < Y], sS[d.yearS[sS] == Y]) for Y in FOLDS_S}
+        allN, allS, rs = sN, sS, None
+    else:
+        fold_N, fold_S, allN, allS, rs = d.fold_N, d.fold_S, d.allN, d.allS, rng
     # ---------- numéros : table ré-estimée par année, évaluation hors échantillon
     Y, YH, Y0, SB, PR, O5, N2, PN = [], [], [], [], [], [], [], []
     rho_year = {}
     for Yr in FOLDS_N:
-        tr, te = d.fold_N[Yr]
+        tr, te = fold_N[Yr]
         if len(tr) < 300 or len(te) == 0: continue
-        trb, teb = resample(rng, tr, L), resample(rng, te, L)
+        trb, teb = resample(rs, tr, L), resample(rs, te, L)
         a, rho = ridge_fit(d.idxN[trb], d.yN[trb], 50, 5, SLOPE_N); rho_year[Yr] = rho
         sb = (SLOPE_N * (rho - 1))[d.idxN[teb]].sum(1)
         Y.append(d.yN[teb]); YH.append(a + sb); Y0.append(np.full(len(teb), d.yN[trb].mean())); SB.append(sb)
@@ -184,17 +227,17 @@ def replicate(d, rng, L, placebo=False):
     sl, ic = np.polyfit(xb, yb, 1)
     out["D_courbe_pente"] = float(sl)
     # ---------- univers du moteur : table finale ré-estimée sur tout l'échantillon
-    trb = resample(rng, d.allN, L)
+    trb = resample(rs, allN, L)
     _, rhoF = ridge_fit(d.idxN[trb], d.yN[trb], 50, 5, SLOPE_N)
-    pn, rel_univ, nu = universe(rhoF, rng=rng)
+    pn, rel_univ, nu, hh = universe(rhoF, rng=rng, hist=True)
     out["U_pn"] = pn; out["U_rel_pred"] = rel_univ
     out["U_cal_extrap"] = float(math.exp(ic + sl * math.log(rel_univ)))
     # ---------- étoiles : classement des paires par la table du passé, popularité observée des paires tirées
     Ys, YHs, Y0s, Bs, RK, PO, AD, BD = [], [], [], [], [], [], [], []
     for Yr in FOLDS_S:
-        tr, te = d.fold_S[Yr]
+        tr, te = fold_S[Yr]
         if len(tr) < 200 or len(te) == 0: continue
-        trb, teb = resample(rng, tr, L), resample(rng, te, L)
+        trb, teb = resample(rs, tr, L), resample(rs, te, L)
         _, rho = ridge_fit(d.idxS[trb], d.yS[trb], 12, 2, SLOPE_S)
         b = SLOPE_S * (rho - 1)
         a = float(np.mean(d.yS[trb] - b[d.idxS[trb]].sum(1)))
@@ -217,14 +260,18 @@ def replicate(d, rng, L, placebo=False):
     ac, bc = AD - AD.mean(), BD - BD.mean()
     Xd = np.column_stack([np.ones(len(ac)), bc, ac, ac * bc]); coef = np.linalg.lstsq(Xd, np.log(PO), rcond=None)[0]
     out["G_beta_b"], out["G_delta_a"], out["G_gamma"] = float(coef[1]), float(coef[2]), float(coef[3])
+    # ---------- référence hétérogène (estimateur E5, indépendance) ; table d'étoiles finale ré-estimée sur tout l'échantillon
+    trS = resample(rs, allS, L)
+    _, rhoS = ridge_fit(d.idxS[trS], d.yS[trS], 12, 2, SLOPE_S)
+    out.update(jensen(hh, rhoS, min(1.0, max(0.5, out["A_pente"])), min(1.0, max(0.5, out["E_pente"])), pn * out["U_cal_extrap"], out["P_rel_33"]))
     return out
 
 # ------------------------------------------------------------------ parallélisme
 _D = {}
-def _init(seed, L):
-    _D["d"] = build_data(); _D["seed"] = seed; _D["L"] = L
+def _init(seed, L, joint=False):
+    _D["d"] = build_data(); _D["seed"] = seed; _D["L"] = L; _D["joint"] = joint
 def _work(r):
-    return replicate(_D["d"], np.random.default_rng([_D["seed"], r]), _D["L"])
+    return replicate(_D["d"], np.random.default_rng([_D["seed"], r]), _D["L"], joint=_D["joint"])
 
 # ------------------------------------------------------------------ économie
 def popularite_estimateurs(rec):
@@ -251,10 +298,18 @@ def economie(recs, ref_unif=1.0):
     """Tables de résultats : pour chaque réplique, gain de partage et différentiel 33 contre 17, en centimes par grille."""
     pp, order = rho_etoiles_prod()
     est = popularite_estimateurs(recs)
-    res = {"gain_partage": {}, "differentiel_33_vs_17": {}, "sensibilite_gamma": {}}
+    res = {"gain_partage": {}, "differentiel_33_vs_17": {}, "sensibilite_gamma": {}, "reference_heterogene": {}}
     pct = lambda v: [float(np.percentile(v, 2.5)), float(np.median(v)), float(np.percentile(v, 97.5))]
-    for sc, J, N in SCENARIOS:
+    for i_sc, (sc, J, N) in enumerate(SCENARIOS):
         g_unif = gain_jackpot(J, N, 1.0)
+        gm_, gh_ = 100 * J * P_JP * (recs[f"H_engmoy_{i_sc}"] - recs[f"H_refmoy_{i_sc}"]), 100 * J * P_JP * (recs[f"H_eng_{i_sc}"] - recs[f"H_ref_{i_sc}"])
+        res["reference_heterogene"][sc] = {"gain_reference_moyenne_centimes": pct(gm_), "gain_reference_heterogene_centimes": pct(gh_),
+                                            "ecart_centimes": pct(gh_ - gm_), "ecart_relatif_pct": pct(100 * (gh_ / gm_ - 1)),
+                                            "part_ref_moyenne": pct(recs[f"H_refmoy_{i_sc}"]), "part_ref_heterogene": pct(recs[f"H_ref_{i_sc}"])}
+        for f in (0.5, 2.0):
+            gh_f = 100 * J * P_JP * (recs[f"H_eng_f{f}_{i_sc}"] - recs[f"H_ref_f{f}_{i_sc}"])
+            gm_f = 100 * J * P_JP * (recs[f"H_engmoy_f{f}_{i_sc}"] - recs[f"H_refmoy_f{f}_{i_sc}"])
+            res["reference_heterogene"][sc][f"dispersion_x{f}"] = {"ecart_relatif_pct": pct(100 * (gh_f / gm_f - 1)), "ecart_centimes": pct(gh_f - gm_f)}
         for e in ESTIMATEURS:
             pn = est[e]
             # indépendance (gamma = 0) : popularité jointe = numéros x paire observée
@@ -274,6 +329,11 @@ def economie(recs, ref_unif=1.0):
                     "gain_centimes_par_grille": pct(100 * (g33 - g_unif)), "cout_du_33_centimes": pct(100 * (g17 - g33)),
                     "pop_paires_33": pct(ppn33)}
     return res
+
+def correlations_estimateurs(recs):
+    est = popularite_estimateurs(recs); noms = [e for e in ESTIMATEURS if np.std(est[e]) > 0]
+    M = np.corrcoef(np.vstack([np.asarray(est[e], float) for e in noms]))
+    return {"estimateurs": noms, "matrice": M.tolist(), "exclus_car_constants": [e for e in ESTIMATEURS if e not in noms]}
 
 def ventes_par_reports(d):
     """Ventes (nb de grilles) estimées par W2 / P(exactement 2 numéros) selon le nombre de reports du jackpot. SUPPOSÉ : P = 0,0670."""
@@ -316,6 +376,10 @@ def ecrire_tables(res, path):
           "| Estimateur | Médiane [IC 95 %] |", "|---|---|"]
     E = res["economie"]["gain_partage"]; sc0 = SCENARIOS[1][0]
     for e in ESTIMATEURS: L.append(f"| {e} | {f3(E[f'{sc0} | {e}']['pop_numeros'])} |")
+    cm = res["correlation_estimateurs"]
+    L += ["", "Corrélation de Pearson entre estimateurs sur les réplications (E3, constant, exclu). Les estimateurs partagent les mêmes données et les mêmes hypothèses, ils ne sont pas indépendants.", "",
+          "| | " + " | ".join(cm["estimateurs"]) + " |", "|---|" + "---|" * len(cm["estimateurs"])]
+    for nm, row in zip(cm["estimateurs"], cm["matrice"]): L.append(f"| {nm} | " + " | ".join(f"{v:.2f}" for v in row) + " |")
     for tit, key, fac in (("4. Gain de partage du jackpot face à une grille uniforme (jackpot seul)", "gain_partage", None),
                           ("5. Coût du passage de 17 à 33 paires (positif = le 33 rapporte moins)", "differentiel_33_vs_17", None)):
         L += ["", f"## {tit}", "", "Centimes par grille, puis euros par an pour " + " et ".join(g for g, _ in GRILLES_AN) + ".", "",
@@ -325,6 +389,15 @@ def ecrire_tables(res, path):
             sc, e = k.split(" | ")
             if e not in ESTIMATEURS: continue
             L.append(f"| {sc} | {e} | {f3(c)} | {f2([x * 104 / 100 for x in c])} | {f2([x * 208 / 100 for x in c])} |")
+    L += ["", "## 5 bis. Référence « grille de popularité moyenne » contre référence hétérogène (estimateur E5, indépendance)", "",
+          "Gain moteur moins référence, en centimes par grille. « Moyenne » : grille de popularité 1 (calcul des tables 4 à 6). « Hétérogène » : espérance sur la distribution des popularités, grille tirée uniformément dans l'univers du moteur contre dans toutes les grilles.", "",
+          "| Scénario | Gain, référence moyenne | Gain, référence hétérogène | Écart (centimes) | Écart relatif (%) |", "|---|---|---|---|---|"]
+    for sc, v in res["economie"]["reference_heterogene"].items():
+        L.append(f"| {sc} | {f3(v['gain_reference_moyenne_centimes'])} | {f3(v['gain_reference_heterogene_centimes'])} | {f3(v['ecart_centimes'])} | {f2(v['ecart_relatif_pct'])} |")
+    L += ["", "Sensibilité à la dispersion supposée des popularités (écart relatif en %, exposants de calibration multipliés par 0,5 puis par 2) :", "",
+          "| Scénario | dispersion x0,5 | dispersion x1 | dispersion x2 |", "|---|---|---|---|"]
+    for sc, v in res["economie"]["reference_heterogene"].items():
+        L.append(f"| {sc} | {f2(v['dispersion_x0.5']['ecart_relatif_pct'])} | {f2(v['ecart_relatif_pct'])} | {f2(v['dispersion_x2.0']['ecart_relatif_pct'])} |")
     L += ["", "## 6. Sensibilité à la dépendance numéros/étoiles (estimateur E5)", "", "| Scénario | gamma | Gain (centimes/grille) | Coût du 33 (centimes/grille) | Popularité des 33 paires |", "|---|---|---|---|---|"]
     for k, v in res["economie"]["sensibilite_gamma"].items():
         sc, e, gm = k.split(" | ")
@@ -370,6 +443,23 @@ def verifie(d):
     print("point : popularité R7 de l'univers (table ré-estimée sur tout l'échantillon) =", round(pt["U_pn"], 4))
     return ok
 
+def comparer(chemins, sortie):
+    """Compare les procédures de bootstrap sur les quantités qui comptent (médiane [IC 95 %] et largeur)."""
+    R = {lab: json.load(open(os.path.join(OUT_DIR, f))) for lab, f in chemins}
+    L = ["# Comparaison des procédures de bootstrap", "", "Généré par `python3 tools/incertitude_r7.py --compare`. Médiane [IC 95 %] et largeur de l'intervalle.", ""]
+    quantites = [("Popularité relative des 17 paires", lambda r: r["bootstrap"]["P_rel_17"]), ("Popularité relative des 33 paires", lambda r: r["bootstrap"]["P_rel_33"]),
+                 ("gamma empirique", lambda r: r["bootstrap"]["G_gamma"]), ("Pente de calibration, numéros", lambda r: r["bootstrap"]["A_pente"]),
+                 ("Pente de calibration, étoiles", lambda r: r["bootstrap"]["E_pente"]), ("Popularité E5 des numéros de l'univers", lambda r: r["economie"]["gain_partage"][f"{SCENARIOS[1][0]} | E5_extrapolation_log"]["pop_numeros"])]
+    for sc, _, _ in SCENARIOS[1:]:
+        quantites.append((f"Coût du 33 contre 17, centimes par grille, {sc}, E5", lambda r, sc=sc: r["economie"]["differentiel_33_vs_17"][f"{sc} | E5_extrapolation_log"]["centimes_par_grille_cout_du_33"]))
+        quantites.append((f"Gain de partage, centimes par grille, {sc}, E5", lambda r, sc=sc: r["economie"]["gain_partage"][f"{sc} | E5_extrapolation_log"]["centimes_par_grille"]))
+    labs = list(R)
+    L += ["| Quantité | " + " | ".join(labs) + " | Largeur relative (" + " / ".join(labs[1:]) + " contre " + labs[0] + ") |", "|---|" + "---|" * (len(labs) + 1)]
+    for nm, fn in quantites:
+        v = {lab: fn(r) for lab, r in R.items()}; w = {lab: v[lab][2] - v[lab][0] for lab in labs}
+        L.append(f"| {nm} | " + " | ".join(f"{v[lab][1]:.3f} [{v[lab][0]:.3f} ; {v[lab][2]:.3f}] (largeur {w[lab]:.3f})" for lab in labs) + " | " + " / ".join(f"{w[lab] / w[labs[0]]:.2f}" for lab in labs[1:]) + " |")
+    open(sortie, "w", encoding="utf-8").write("\n".join(L) + "\n")
+
 def pctl(v): return [float(np.percentile(v, 2.5)), float(np.median(v)), float(np.percentile(v, 97.5))]
 
 def main():
@@ -378,13 +468,19 @@ def main():
     ap.add_argument("--bloc", type=int, default=26, help="longueur des blocs de tirages consécutifs (0 ou 1 = tirages indépendants)")
     ap.add_argument("--procs", type=int, default=2); ap.add_argument("--verifie", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--joint", action="store_true", help="une seule réalisation de blocs partagée par toutes les fenêtres et par numéros/étoiles")
+    ap.add_argument("--compare", action="store_true", help="écrit comparaison_bootstrap.md à partir des JSON existants")
     a = ap.parse_args()
     d = build_data()
+    if a.compare:
+        comparer([("blocs, indépendants par fenêtre (procédure principale)", "incertitude_bloc26.json"), ("blocs, réalisation conjointe", "incertitude_bloc26_conjoint.json"),
+                  ("tirages indépendants", "incertitude_bloc0.json")], os.path.join(OUT_DIR, "comparaison_bootstrap.md"))
+        return
     if a.verifie:
         sys.exit(0 if verifie(d) else 1)
     t0 = time.time()
     point = replicate(d, None, 0)
-    with Pool(a.procs, initializer=_init, initargs=(a.seed, a.bloc)) as pool:
+    with Pool(a.procs, initializer=_init, initargs=(a.seed, a.bloc, a.joint)) as pool:
         recs_list = pool.map(_work, range(a.reps), chunksize=10)
     keys = [k for k in recs_list[0] if not k.startswith("P_n")]
     recs = {k: np.array([r[k] for r in recs_list]) for k in keys}
@@ -395,8 +491,10 @@ def main():
            "p_valeur_differentiel": {"P(pop17 < pop33)": float(np.mean(recs["P_rel_17"] < recs["P_rel_33"]))},
            "dependance_empirique": {"gamma": pctl(recs["G_gamma"]), "beta_paire": pctl(recs["G_beta_b"]), "delta_numeros": pctl(recs["G_delta_a"]),
                                     "P(gamma<0)": float(np.mean(recs["G_gamma"] < 0))},
+           "correlation_estimateurs": correlations_estimateurs(recs),
            "ventes_par_reports": ventes_par_reports(d), "economie": economie(recs)}
-    out = a.out or os.path.join(OUT_DIR, f"incertitude_bloc{a.bloc}.json")
+    res["params"]["conjoint"] = bool(a.joint)
+    out = a.out or os.path.join(OUT_DIR, f"incertitude_bloc{a.bloc}{'_conjoint' if a.joint else ''}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(res, open(out, "w"), indent=1, sort_keys=True, ensure_ascii=False, default=float)
     ecrire_tables(res, out.replace(".json", "_tables.md"))

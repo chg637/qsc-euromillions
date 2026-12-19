@@ -35,6 +35,16 @@ Part des réplications où l'univers de 17 paires est moins populaire que celui 
 | E5_extrapolation_log | 0.728 [0.684 ; 0.771] |
 | E6_plateau_brut_borne_haute | 0.844 [0.769 ; 0.922] |
 
+Corrélation de Pearson entre estimateurs sur les réplications (E3, constant, exclu). Les estimateurs partagent les mêmes données et les mêmes hypothèses, ils ne sont pas indépendants.
+
+| | E1_R7_brut | E2_calibre_decile1 | E4_plateau_converti | E5_extrapolation_log | E6_plateau_brut_borne_haute |
+|---|---|---|---|---|---|
+| E1_R7_brut | 1.00 | 0.30 | 0.00 | 0.14 | 0.01 |
+| E2_calibre_decile1 | 0.30 | 1.00 | 0.47 | 0.79 | 0.51 |
+| E4_plateau_converti | 0.00 | 0.47 | 1.00 | 0.69 | 0.99 |
+| E5_extrapolation_log | 0.14 | 0.79 | 0.69 | 1.00 | 0.71 |
+| E6_plateau_brut_borne_haute | 0.01 | 0.51 | 0.99 | 0.71 | 1.00 |
+
 ## 4. Gain de partage du jackpot face à une grille uniforme (jackpot seul)
 
 Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208 grilles/an (budget 520 EUR tout en EuroMillions).
@@ -97,6 +107,26 @@ Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208
 | jackpot 200 M, ventes 36 M | E5_extrapolation_log | 0.688 [0.564 ; 0.833] | 0.72 [0.59 ; 0.87] | 1.43 [1.17 ; 1.73] |
 | jackpot 200 M, ventes 36 M | E6_plateau_brut_borne_haute | 0.786 [0.632 ; 0.956] | 0.82 [0.66 ; 0.99] | 1.63 [1.31 ; 1.99] |
 
+## 5 bis. Référence « grille de popularité moyenne » contre référence hétérogène (estimateur E5, indépendance)
+
+Gain moteur moins référence, en centimes par grille. « Moyenne » : grille de popularité 1 (calcul des tables 4 à 6). « Hétérogène » : espérance sur la distribution des popularités, grille tirée uniformément dans l'univers du moteur contre dans toutes les grilles.
+
+| Scénario | Gain, référence moyenne | Gain, référence hétérogène | Écart (centimes) | Écart relatif (%) |
+|---|---|---|---|---|
+| jackpot 20 M, ventes 18 M | 0.327 [0.295 ; 0.362] | 0.325 [0.293 ; 0.360] | -0.002 [-0.002 ; -0.002] | -0.57 [-0.67 ; -0.49] |
+| jackpot 100 M, ventes 29 M | 2.526 [2.274 ; 2.798] | 2.504 [2.253 ; 2.775] | -0.023 [-0.026 ; -0.020] | -0.90 [-1.05 ; -0.77] |
+| jackpot 150 M, ventes 33 M | 4.247 [3.822 ; 4.705] | 4.205 [3.781 ; 4.662] | -0.043 [-0.050 ; -0.037] | -1.01 [-1.19 ; -0.87] |
+| jackpot 200 M, ventes 36 M | 6.108 [5.495 ; 6.769] | 6.042 [5.431 ; 6.701] | -0.067 [-0.077 ; -0.058] | -1.10 [-1.29 ; -0.95] |
+
+Sensibilité à la dispersion supposée des popularités (écart relatif en %, exposants de calibration multipliés par 0,5 puis par 2) :
+
+| Scénario | dispersion x0,5 | dispersion x1 | dispersion x2 |
+|---|---|---|---|
+| jackpot 20 M, ventes 18 M | -0.14 [-0.17 ; -0.12] | -0.57 [-0.67 ; -0.49] | -2.31 [-2.72 ; -1.98] |
+| jackpot 100 M, ventes 29 M | -0.23 [-0.26 ; -0.19] | -0.90 [-1.05 ; -0.77] | -3.62 [-4.25 ; -3.11] |
+| jackpot 150 M, ventes 33 M | -0.26 [-0.30 ; -0.22] | -1.01 [-1.19 ; -0.87] | -4.08 [-4.78 ; -3.50] |
+| jackpot 200 M, ventes 36 M | -0.28 [-0.32 ; -0.24] | -1.10 [-1.29 ; -0.95] | -4.41 [-5.18 ; -3.79] |
+
 ## 6. Sensibilité à la dépendance numéros/étoiles (estimateur E5)
 
 | Scénario | gamma | Gain (centimes/grille) | Coût du 33 (centimes/grille) | Popularité des 33 paires |
@@ -107,6 +137,7 @@ Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208
 | jackpot 20 M, ventes 18 M | +0.0 | 0.327 [0.295 ; 0.362] | 0.036 [0.030 ; 0.044] | 0.850 [0.837 ; 0.863] |
 | jackpot 20 M, ventes 18 M | +0.5 | 0.313 [0.282 ; 0.346] | 0.029 [0.022 ; 0.037] | 0.872 [0.858 ; 0.886] |
 | jackpot 20 M, ventes 18 M | +1.0 | 0.299 [0.270 ; 0.331] | 0.021 [0.013 ; 0.030] | 0.894 [0.878 ; 0.910] |
+| jackpot 20 M, ventes 18 M | +1.5 | 0.285 [0.258 ; 0.315] | 0.012 [0.003 ; 0.022] | 0.916 [0.898 ; 0.935] |
 | jackpot 20 M, ventes 18 M | +2.0 | 0.271 [0.245 ; 0.298] | 0.003 [-0.007 ; 0.014] | 0.939 [0.918 ; 0.961] |
 | jackpot 20 M, ventes 18 M | emp | 0.312 [0.281 ; 0.344] | 0.028 [0.020 ; 0.037] | 0.873 [0.856 ; 0.890] |
 | jackpot 100 M, ventes 29 M | -2.0 | 2.952 [2.645 ; 3.272] | 0.487 [0.440 ; 0.536] | 0.765 [0.744 ; 0.784] |
@@ -115,6 +146,7 @@ Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208
 | jackpot 100 M, ventes 29 M | +0.0 | 2.526 [2.274 ; 2.798] | 0.282 [0.232 ; 0.342] | 0.850 [0.837 ; 0.863] |
 | jackpot 100 M, ventes 29 M | +0.5 | 2.418 [2.177 ; 2.677] | 0.223 [0.169 ; 0.288] | 0.872 [0.858 ; 0.886] |
 | jackpot 100 M, ventes 29 M | +1.0 | 2.309 [2.083 ; 2.554] | 0.160 [0.100 ; 0.232] | 0.894 [0.878 ; 0.910] |
+| jackpot 100 M, ventes 29 M | +1.5 | 2.198 [1.989 ; 2.429] | 0.094 [0.025 ; 0.173] | 0.916 [0.898 ; 0.935] |
 | jackpot 100 M, ventes 29 M | +2.0 | 2.087 [1.889 ; 2.303] | 0.025 [-0.053 ; 0.112] | 0.939 [0.918 ; 0.961] |
 | jackpot 100 M, ventes 29 M | emp | 2.411 [2.168 ; 2.663] | 0.221 [0.155 ; 0.291] | 0.873 [0.856 ; 0.890] |
 | jackpot 150 M, ventes 33 M | -2.0 | 4.966 [4.447 ; 5.506] | 0.823 [0.744 ; 0.905] | 0.765 [0.744 ; 0.784] |
@@ -123,6 +155,7 @@ Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208
 | jackpot 150 M, ventes 33 M | +0.0 | 4.247 [3.822 ; 4.705] | 0.477 [0.391 ; 0.578] | 0.850 [0.837 ; 0.863] |
 | jackpot 150 M, ventes 33 M | +0.5 | 4.065 [3.658 ; 4.501] | 0.376 [0.285 ; 0.486] | 0.872 [0.858 ; 0.886] |
 | jackpot 150 M, ventes 33 M | +1.0 | 3.880 [3.500 ; 4.294] | 0.270 [0.169 ; 0.392] | 0.894 [0.878 ; 0.910] |
+| jackpot 150 M, ventes 33 M | +1.5 | 3.693 [3.341 ; 4.083] | 0.159 [0.042 ; 0.292] | 0.916 [0.898 ; 0.935] |
 | jackpot 150 M, ventes 33 M | +2.0 | 3.507 [3.173 ; 3.870] | 0.043 [-0.089 ; 0.189] | 0.939 [0.918 ; 0.961] |
 | jackpot 150 M, ventes 33 M | emp | 4.052 [3.644 ; 4.477] | 0.372 [0.261 ; 0.491] | 0.873 [0.856 ; 0.890] |
 | jackpot 200 M, ventes 36 M | -2.0 | 7.145 [6.397 ; 7.925] | 1.188 [1.074 ; 1.307] | 0.765 [0.744 ; 0.784] |
@@ -131,6 +164,7 @@ Centimes par grille, puis euros par an pour 104 grilles/an (1 par tirage) et 208
 | jackpot 200 M, ventes 36 M | +0.0 | 6.108 [5.495 ; 6.769] | 0.688 [0.564 ; 0.833] | 0.850 [0.837 ; 0.863] |
 | jackpot 200 M, ventes 36 M | +0.5 | 5.845 [5.259 ; 6.474] | 0.542 [0.411 ; 0.700] | 0.872 [0.858 ; 0.886] |
 | jackpot 200 M, ventes 36 M | +1.0 | 5.579 [5.030 ; 6.175] | 0.389 [0.244 ; 0.565] | 0.894 [0.878 ; 0.910] |
+| jackpot 200 M, ventes 36 M | +1.5 | 5.310 [4.803 ; 5.871] | 0.229 [0.061 ; 0.421] | 0.916 [0.898 ; 0.935] |
 | jackpot 200 M, ventes 36 M | +2.0 | 5.041 [4.560 ; 5.564] | 0.061 [-0.128 ; 0.272] | 0.939 [0.918 ; 0.961] |
 | jackpot 200 M, ventes 36 M | emp | 5.827 [5.238 ; 6.439] | 0.537 [0.377 ; 0.708] | 0.873 [0.856 ; 0.890] |
 
