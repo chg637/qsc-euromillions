@@ -77,17 +77,17 @@ def regle_et_budget():
     # budget : jamais dépassé, ni en dépense ni en nombre
     rnd = random.Random(7); bad = 0
     for _ in range(4000):
-        dep = rnd.choice([0, 515, 517.5, 520, 600, rnd.uniform(0, 700)])
+        dep = rnd.choice([0, 645, 647.5, 650, 700, rnd.uniform(0, 800)])
         j = rnd.choice([0, 50, 100, 150, 200, 300, rnd.uniform(0, 400)])
         pl = rnd.choice([None, 0, 1, 3, 5])
         for mod, prix in ((E, 2.50), (L, 2.20)):
             n = mod.n_grids(j, plancher=pl, depense_annee=dep)
-            if n < 0 or dep + n * prix > 520.0 + 1e-6 and n > 0: bad += 1
-    t("budget : dépense + mise <= 520 € quels que soient jackpot, plancher et dépense (4 000 tirages x 2 jeux)", bad == 0)
-    t("budget : atteint ou dépassé -> 0 grille, même avec plancher", E.n_grids(250, plancher=5, depense_annee=520) == 0
-      and L.n_grids(250, plancher=5, depense_annee=520) == 0)
+            if n < 0 or dep + n * prix > 650.0 + 1e-6 and n > 0: bad += 1
+    t("budget : dépense + mise <= 650 € quels que soient jackpot, plancher et dépense (4 000 tirages x 2 jeux)", bad == 0)
+    t("budget : atteint ou dépassé -> 0 grille, même avec plancher", E.n_grids(250, plancher=5, depense_annee=650) == 0
+      and L.n_grids(250, plancher=5, depense_annee=650) == 0)
     t("budget : une demande explicite (plancher) reste bornée par le budget restant",
-      E.n_grids(250, plancher=9, depense_annee=500) == 8 and E.n_grids(250, plancher=9, depense_annee=517.5) == 1)
+      E.n_grids(250, plancher=9, depense_annee=630) == 8 and E.n_grids(250, plancher=9, depense_annee=647.5) == 1)
 
 def main():
     for label, tab in tables_euro().items():

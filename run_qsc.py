@@ -116,7 +116,7 @@ LOTO_REG_FIELDS = ["run_date", "draw_date", "grid", "model", "nums", "chance", "
 def depense_autre_jeu(path, annee, prix):
     """Dépense de l'année dans l'autre jeu (registre Loto) : une grille inscrite = une grille jouée.
        Fichier absent = 0 €. Fichier illisible (colonne renommée, ligne tronquée, date ou identifiant invalide) :
-       lève RegistreInvalide, car le budget commun de 520 € n'est alors plus vérifiable."""
+       lève RegistreInvalide, car le budget commun de 650 € n'est alors plus vérifiable."""
     return RC.depense_registre_strict(path, LOTO_REG_FIELDS, annee, prix)
 
 def cumul(rows, annee, autre_depense=0.0):

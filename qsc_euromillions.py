@@ -40,7 +40,7 @@ from qsc_games import EUROMILLIONS as _G
 
 VERSION = "4.7"   # 15/12/2026 : retour à 1 grille minimum à chaque tirage (seuil de 100 M€ de la v4.6 retiré) ; tirage des grilles inchangé
 PRIX_GRILLE = _G.prix_grille
-BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR     # plafond annuel de mise, décision du 05/11/2026
+BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR     # plafond annuel de mise (650 €, décision du 19/12/2026)
 PALIERS_MEUR = qsc_games.PALIERS_MEUR        # +1 grille à chaque palier franchi
 JACKPOT_MIN_MEUR = _G.jackpot_min_meur       # None depuis la v4.7 : pas de seuil (la v4.6 en avait un à 100 M€)
 ALL_NUMS = list(range(1, _G.n_pool + 1))

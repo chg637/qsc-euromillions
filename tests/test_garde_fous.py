@@ -138,11 +138,11 @@ def tests_jackpot():
 # ---------------------------------------------------------------- E. budget : tolérance flottante
 def tests_budget():
     mauvais = 0
-    for a in range(0, 209):
-        for b in range(0, 237):
+    for a in range(0, 261):
+        for b in range(0, 296):
             cents = a * 250 + b * 220
-            if cents > 52000: continue
-            exact = (52000 - cents) // 250
+            if cents > 65000: continue
+            exact = (65000 - cents) // 250
             if q.n_grids(250, depense_annee=a * 2.5 + b * 2.2) != min(4, exact): mauvais += 1
     t("budget EuroMillions : nombre de grilles exact pour toutes les dépenses EM + Loto (calcul en centimes)", mauvais == 0)
 

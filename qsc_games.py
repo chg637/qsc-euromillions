@@ -19,7 +19,7 @@ from typing import Optional, Tuple
 
 # ---------------------------------------------------------------- communes aux jeux
 
-BUDGET_ANNUEL_EUR = 520.0          # plafond annuel de mise, tous jeux confondus (décision du 05/11/2026)
+BUDGET_ANNUEL_EUR = 650.0          # plafond annuel de mise, tous jeux confondus (520 € le 05/11/2026, relevé à 650 € le 19/12/2026)
 PALIERS_MEUR = (100, 150, 200)     # 1 grille, +1 à chaque palier de jackpot franchi (en M€), mêmes paliers
 
 

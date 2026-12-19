@@ -5,7 +5,7 @@ run_loto.py — Pipeline QSC Loto v2.1, exécuté par GitHub Actions les jours d
 Étapes : chargement + intégrité → rapprochement du run précédent (registre append-only, en euros)
 → popularité estimée sur les gagnants par rang FDJ → backtest numéros / Chance (DIAGNOSTIC : step 1,
 null exacte, max-stat) → chi² → jackpot officiel (fdj.fr, repli estimation) → nombre de grilles
-(1 par défaut, paliers 100/150/200 M€, borné par le budget annuel de 520 € tous jeux confondus)
+(1 par défaut, paliers 100/150/200 M€, borné par le budget annuel de 650 € tous jeux confondus)
 → tirage uniforme dans l'univers impopulaire (A1) → latest.json / latest.html / history/<date>.json
 → checklist.
 
@@ -46,7 +46,7 @@ def save_registre(path, rows):
 
 def depense_autre_jeu(path, annee, prix):
     """Dépense de l'année dans l'autre jeu (registre EuroMillions). Absent = 0 €. Illisible : RegistreInvalide,
-       le budget commun de 520 € n'est alors plus vérifiable."""
+       le budget commun de 650 € n'est alors plus vérifiable."""
     return RC.depense_registre_strict(path, EM_REG_FIELDS, annee, prix)
 
 def load_amounts(api_dir):

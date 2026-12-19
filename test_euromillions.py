@@ -201,11 +201,11 @@ def run():
     t("v4.7 : 1 grille minimum à tout jackpot, 2 à 100 M€", q.n_grids_regle(0) == 1 and q.n_grids_regle(17) == 1 and q.n_grids_regle(99.9) == 1 and q.n_grids_regle(100) == 2)
     t("v4.7 : aucun seuil de jackpot, ni EuroMillions ni Loto", __import__("qsc_games").LOTO.jackpot_min_meur is None
       and __import__("qsc_games").EUROMILLIONS.jackpot_min_meur is None)
-    t("A2 budget : reste 1 grille", q.n_grids(250, depense_annee=517.5) == 1)
-    t("A2 budget atteint → 0 grille", q.n_grids(250, depense_annee=520.0) == 0)
-    t("A2 budget dépassé → 0 grille", q.n_grids(100, depense_annee=600.0) == 0)
-    t("A2 budget : 2 grilles à 100 M€ si reste ≥ 5 €", q.n_grids(100, depense_annee=515.0) == 2)
-    t("A2 constantes", q.BUDGET_EUR == 520.0 and q.PRIX_GRILLE == 2.5 and q.PALIERS_MEUR == (100, 150, 200) and q.JACKPOT_MIN_MEUR is None)
+    t("A2 budget : reste 1 grille", q.n_grids(250, depense_annee=647.5) == 1)
+    t("A2 budget atteint → 0 grille", q.n_grids(250, depense_annee=650.0) == 0)
+    t("A2 budget dépassé → 0 grille", q.n_grids(100, depense_annee=700.0) == 0)
+    t("A2 budget : 2 grilles à 100 M€ si reste ≥ 5 €", q.n_grids(100, depense_annee=645.0) == 2)
+    t("A2 constantes", q.BUDGET_EUR == 650.0 and q.PRIX_GRILLE == 2.5 and q.PALIERS_MEUR == (100, 150, 200) and q.JACKPOT_MIN_MEUR is None)
 
     # --- calendrier / seed
     t("next_draw vendredi 2026-09-04 -> lui-même", q.next_draw_date(date(2026,9,4)) == date(2026,9,4))
@@ -233,8 +233,8 @@ def run():
     t("budget commun : cumul = EuroMillions + Loto", cb["depense_annee_eur"] == 102.5 and cb["depense_autres_jeux_eur"] == 100.0
       and cb["depense_euromillions_annee_eur"] == 2.5)
     t("budget commun : cumul sans autre jeu inchangé", RQ.cumul(rows_b, 2026)["depense_annee_eur"] == 2.5)
-    t("budget commun : le Loto réduit les grilles restantes", q.n_grids(150, depense_annee=517.5 + 0.0) == 1
-      and q.n_grids(150, depense_annee=RQ.cumul(rows_b, 2026, autre_depense=517.5)["depense_annee_eur"]) == 0)
+    t("budget commun : le Loto réduit les grilles restantes", q.n_grids(150, depense_annee=647.5 + 0.0) == 1
+      and q.n_grids(150, depense_annee=RQ.cumul(rows_b, 2026, autre_depense=647.5)["depense_annee_eur"]) == 0)
 
 
     # --- v4.5 : chiffres affichés (audit du 05/12/2026)
