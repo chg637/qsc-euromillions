@@ -18,7 +18,7 @@ Toute proposition doit se rattacher à l'un de ces trois leviers, sinon elle est
 
 ## Règles de mise en vigueur (ne pas modifier sans demande explicite)
 
-- Budget plafonné à 520 euros par an, tous jeux confondus.
+- Budget plafonné à 650 euros par an, tous jeux confondus (relevé de 520 € le 19/12/2026 par décision de Charles : 1 grille par tirage dans les deux jeux coûte 605,70 € sur 2027).
 - EuroMillions : 1 grille à chaque tirage au minimum (décision de Charles du 15/12/2026, qui remplace le seuil de 100 M€ de la v4.6), 2 grilles à 100 M€, 3 à 150 M€, 4 à 200 M€.
 - Loto : règle inchangée.
 - Une demande ponctuelle de Charles (ex. 5 grilles pour un tirage exceptionnel) n'est pas un changement de régime.

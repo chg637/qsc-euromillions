@@ -12,7 +12,7 @@ Alignement sur QSC EuroMillions v4.0 (chantier du 07/11/2026, suite à l'audit i
       le tiers le moins joué. Le backtest reste calculé et publié comme DIAGNOSTIC, il ne pilote rien.
   A2  nombre de grilles = 1 par défaut, 2 à partir de 100 M€, 3 à 150 M€, 4 à 200 M€ (mêmes paliers
       que l'EuroMillions ; le Loto n'a jamais dépassé 30 M€, donc 1 grille en pratique), borné par
-      le budget annuel de 520 € TOUS JEUX CONFONDUS (le runner lit aussi le registre EuroMillions).
+      le budget annuel de 650 € TOUS JEUX CONFONDUS (le runner lit aussi le registre EuroMillions).
   A3  jackpot : montant officiel du prochain tirage lu sur fdj.fr par run_loto.py, repli sur
       l'estimation du dernier jackpot non gagné si la page est inaccessible ou ne porte pas la
       date du tirage visé.
@@ -59,7 +59,7 @@ CHANCE_BASELINE = 1 / _G.bonus_pool
 N_COMBOS = math.comb(N_POOL, K_PICK)          # 1 906 884
 P_RANG1 = 1 / (N_COMBOS * 10)                 # 1/19 068 840
 PRIX_GRILLE = _G.prix_grille
-BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR            # plafond annuel de mise, tous jeux confondus (décision du 05/11/2026)
+BUDGET_EUR = qsc_games.BUDGET_ANNUEL_EUR            # plafond annuel de mise, tous jeux confondus (650 €, décision du 19/12/2026)
 PALIERS_MEUR = qsc_games.PALIERS_MEUR   # 1 grille, +1 à chaque palier franchi (mêmes paliers que l'EuroMillions)
 VENTES_DEFAUT = _G.ventes_defaut     # grilles vendues par tirage (médiane 2026 estimée sur les rangs 6 à 9)
 EV_RANGS_BAS_DEFAUT = _G.ev_rangs_bas_defaut    # EV des rangs 2 à 9 par grille (montants du 04/11/2026), si le cache de montants manque

@@ -25,7 +25,7 @@ python3 qsc.py test                       # tests des deux jeux + golden
 | `euromillions_MASTER.csv` | Historique complet des tirages (`date;n1..n5;e1;e2`), mis à jour par l'Action. Source : [API pedromealha](https://euromillions.api.pedromealha.dev/). |
 | `euromillions_PRIZES.csv` | Gagnants par rang à chaque tirage (`date;w5_2;…;w1_2`), append-only, même source. Sert à estimer la popularité (R7). |
 | `popularite.py` | R7 : popularité relative des numéros et étoiles estimée sur les gagnants par rang (ratio 3 num./2 num., 2 ét./1 ét.), stdlib. |
-| `qsc_euromillions.py` | Module : univers impopulaire (décile le moins populaire des C(50,5) sous la table R7, repli table R7 gelée), **tirage uniforme par seed** dans cet univers (A1), règle de mise 1/2/3/4 grilles sous budget annuel de 520 € (A2), 6 selectors backtestés en walk-forward step 1 à titre de diagnostic (null hypergéométrique exacte + max-statistic), étoiles par ère de pool 9/11/12, checklist. Plus de porteur, de rotation ni de consensus depuis l'audit du 04/11/2026. Les versions antérieures (v36 à v39) sont rangées dans `archive/`. |
+| `qsc_euromillions.py` | Module : univers impopulaire (décile le moins populaire des C(50,5) sous la table R7, repli table R7 gelée), **tirage uniforme par seed** dans cet univers (A1), règle de mise 1/2/3/4 grilles sous budget annuel de 650 € (A2), 6 selectors backtestés en walk-forward step 1 à titre de diagnostic (null hypergéométrique exacte + max-statistic), étoiles par ère de pool 9/11/12, checklist. Plus de porteur, de rotation ni de consensus depuis l'audit du 04/11/2026. Les versions antérieures (v36 à v39) sont rangées dans `archive/`. |
 | `test_euromillions.py` | Tests unitaires (`python3 test_euromillions.py`). |
 | `tools/bilan_registre.py` | Hors pipeline (stdlib, lecture seule) : bilan en euros du registre par jeu et par régime, puissance statistique du registre. |
 | `tools/analyse_etoiles.py` | Hors pipeline (stdlib) : biais de l'univers d'étoiles, options de correctif chiffrées. Rejeu : `python3 tools/analyse_etoiles.py` ; rapport `docs/audit-2026-12/chantier2_etoiles.md`. |
@@ -67,7 +67,7 @@ Limite : la date d'un commit est celle de l'auteur ; la preuve de l'avance est l
 
 ## QSC Loto (dossier `loto/`) — v2.0
 
-Réactivé le 07/11/2026 avec le module Loto v2.0, aligné sur la v4.0 de l'EuroMillions : tirage uniforme dans l'univers des 10 % de grilles les moins jouées (numéro Chance dans les 3 les moins joués), 1 grille par tirage (+1 à 100, 150 et 200 M€), budget de 520 € par an **commun** aux deux jeux, jackpot officiel lu sur fdj.fr, registre en euros, EV nette théorique par grille. Plus de porteur, de rotation ni de consensus. Tirages lundi / mercredi / samedi. Détails et constats : `RAPPORT_application_loto_v20.md`.
+Réactivé le 07/11/2026 avec le module Loto v2.0, aligné sur la v4.0 de l'EuroMillions : tirage uniforme dans l'univers des 10 % de grilles les moins jouées (numéro Chance dans les 3 les moins joués), 1 grille par tirage (+1 à 100, 150 et 200 M€), budget de 650 € par an **commun** aux deux jeux, jackpot officiel lu sur fdj.fr, registre en euros, EV nette théorique par grille. Plus de porteur, de rotation ni de consensus. Tirages lundi / mercredi / samedi. Détails et constats : `RAPPORT_application_loto_v20.md`.
 
 | Fichier | Rôle |
 |---|---|

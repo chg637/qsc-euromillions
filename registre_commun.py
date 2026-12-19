@@ -1,7 +1,7 @@
 """Registres de grilles : lecture stricte, validation du contenu, écriture atomique.
 
 Introduit par la PR de fiabilité du 18/12/2026. Ce module ne touche ni à la méthode de tirage ni aux règles
-de mise : il ne fait que protéger les fichiers registre (un par jeu) et le budget annuel commun de 520 €.
+de mise : il ne fait que protéger les fichiers registre (un par jeu) et le budget annuel commun de 650 €.
 
 Principes
 - Un registre illisible (en-tête modifié, ligne tronquée, grille hors bornes, identifiant invalide) lève
