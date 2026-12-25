@@ -1,0 +1,502 @@
+{
+ "version": "4.7",
+ "run_date": "2026-12-25",
+ "draw_date": "2026-12-25",
+ "draw_date_fr": "vendredi 25/12/2026",
+ "seed": 20261225,
+ "dataset": {
+  "n": 2009,
+  "premier": "2004-02-13",
+  "dernier": "2026-12-22",
+  "source": "csv",
+  "hash": "b5632eae2356",
+  "integrite": true,
+  "alertes": [],
+  "retard_tirages": 0
+ },
+ "jackpot": {
+  "meur": 54.0,
+  "source": "fdj.fr",
+  "fiable": true,
+  "note": "montant officiel lu sur fdj.fr (estimation API : 38 M€)"
+ },
+ "n_grilles": 1,
+ "grilles_figees": 0,
+ "n_grilles_regle_jackpot": 1,
+ "n_grilles_plancher": null,
+ "mise": {
+  "regle": "1 grille, +1 à 100, 150 et 200 M€ (1 pour 54 M€)",
+  "jackpot_min_meur": null,
+  "motif_sans_grille": null,
+  "budget_eur": 650.0,
+  "prix_grille": 2.5,
+  "depense_annee_avant_run": 245.6,
+  "dont_autres_jeux": 50.6
+ },
+ "selection": {
+  "regle": "univers = décile le moins populaire des C(50,5) (table R7) hors motifs pénalisés ; tirage uniforme par seed à l'intérieur, recouvrement ≤ 2 numéros, paires d'étoiles distinctes",
+  "quantile": 0.1,
+  "univers_grilles": 188077,
+  "total_grilles": 2118760,
+  "seuil_gp": 0.9413,
+  "etoiles_univers": [
+   [
+    10,
+    12
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    4,
+    12
+   ],
+   [
+    6,
+    12
+   ],
+   [
+    9,
+    12
+   ],
+   [
+    2,
+    12
+   ],
+   [
+    3,
+    12
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    8,
+    12
+   ],
+   [
+    5,
+    12
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    4,
+    10
+   ],
+   [
+    7,
+    12
+   ],
+   [
+    4,
+    11
+   ],
+   [
+    6,
+    10
+   ],
+   [
+    6,
+    11
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    3,
+    10
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    5,
+    10
+   ],
+   [
+    9,
+    11
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    8,
+    11
+   ],
+   [
+    5,
+    11
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    7,
+    11
+   ],
+   [
+    1,
+    9
+   ]
+  ],
+  "max_recouvrement": 2,
+  "etoiles_quantile": 0.5,
+  "popularite_source": "R7 — gagnants par rang (pool européen)",
+  "ventes_estimees": 25513033.571447127,
+  "ventes_source": "prévision par le jackpot et le jour (v4.5)",
+  "ventes_dernier_tirage": 18503139.964565933,
+  "plancher_pop_nums": 0.785,
+  "etoiles_mesure_directe": true
+ },
+ "popularite": {
+  "source": "R7 — gagnants par rang (pool européen)",
+  "estimee": true,
+  "nums": {
+   "1": 0.9995,
+   "2": 1.0164,
+   "3": 1.0445,
+   "4": 1.0729,
+   "5": 1.0972,
+   "6": 1.0526,
+   "7": 1.1848,
+   "8": 1.0951,
+   "9": 1.1262,
+   "10": 1.0962,
+   "11": 1.1357,
+   "12": 1.1492,
+   "13": 1.1483,
+   "14": 1.0483,
+   "15": 1.0484,
+   "16": 1.0247,
+   "17": 1.1345,
+   "18": 1.0315,
+   "19": 1.0967,
+   "20": 0.9976,
+   "21": 1.0691,
+   "22": 1.0809,
+   "23": 1.1094,
+   "24": 1.0223,
+   "25": 1.037,
+   "26": 1.0137,
+   "27": 1.0981,
+   "28": 1.0706,
+   "29": 1.0035,
+   "30": 0.9772,
+   "31": 0.9527,
+   "32": 0.9516,
+   "33": 0.9846,
+   "34": 0.8969,
+   "35": 0.9069,
+   "36": 0.8362,
+   "37": 0.9068,
+   "38": 0.938,
+   "39": 0.9331,
+   "40": 0.8601,
+   "41": 0.8527,
+   "42": 0.9215,
+   "43": 0.8763,
+   "44": 0.9334,
+   "45": 0.8772,
+   "46": 0.8355,
+   "47": 0.8719,
+   "48": 0.8376,
+   "49": 0.8587,
+   "50": 0.8861
+  },
+  "stars": {
+   "1": 0.9517,
+   "2": 1.0769,
+   "3": 1.093,
+   "4": 0.9981,
+   "5": 1.0956,
+   "6": 1.0306,
+   "7": 1.1501,
+   "8": 1.0954,
+   "9": 1.0727,
+   "10": 0.8406,
+   "11": 0.8639,
+   "12": 0.7315
+  },
+  "nums_min": 46,
+  "nums_max": 7,
+  "stars_tries": [
+   12,
+   10,
+   11,
+   1,
+   4,
+   6,
+   9,
+   2,
+   3,
+   8,
+   5,
+   7
+  ],
+  "tranches": {
+   "1-12": 1.089,
+   "13-31": 1.051,
+   "32-40": 0.913,
+   "41-50": 0.875
+  },
+  "n_tirages_nums": 1630,
+  "n_tirages_stars": 1068,
+  "periode": [
+   "2011-05-10",
+   "2026-12-22"
+  ],
+  "r2_nums": 0.568,
+  "se_moyen_nums": 0.0138,
+  "se_moyen_stars": 0.0147,
+  "intercept": -2.6707,
+  "intercept_uniforme": -2.6626
+ },
+ "grilles": [
+  {
+   "id": 1,
+   "nums": [
+    13,
+    31,
+    40,
+    45,
+    48
+   ],
+   "stars": [
+    6,
+    12
+   ],
+   "sum": 177,
+   "even": 2,
+   "low": 1,
+   "anti_share": 94.4,
+   "rel_popularity": 0.632,
+   "rel_popularity_modele": 0.521,
+   "cowinners": 0.115,
+   "ev_nette": -1.665
+  }
+ ],
+ "backtest": {
+  "role": "diagnostic — ne pilote pas la sélection",
+  "meta": {
+   "burn_in": 150,
+   "step": 1,
+   "n_points": 1859,
+   "n_models": 6,
+   "n_sim": 5000,
+   "best_edge": 0.015330823023130713,
+   "p_global": 0.6324735052989402,
+   "null_max_q95": 0.036309844002151696
+  },
+  "numeros": {
+   "Fréquence globale": {
+    "n": 1859,
+    "avg": 0.49919311457772997,
+    "edge": -0.0008068854222700317,
+    "ci": [
+     -0.029854760623991394,
+     0.028778913394298056
+    ],
+    "p_raw": 0.5232953409318136,
+    "p_adj": 0.9856028794241152,
+    "significant": false
+   },
+   "Lag / retard normalisé": {
+    "n": 1859,
+    "avg": 0.48144163528778916,
+    "edge": -0.01855836471221084,
+    "ci": [
+     -0.04706831629908553,
+     0.011027434104357137
+    ],
+    "p_raw": 0.8968206358728255,
+    "p_adj": 0.9998000399920016,
+    "significant": false
+   },
+   "Fenêtres glissantes": {
+    "n": 1859,
+    "avg": 0.48951048951048953,
+    "edge": -0.010489510489510467,
+    "ci": [
+     -0.040075309306078555,
+     0.01963421194190429
+    ],
+    "p_raw": 0.7540491901619676,
+    "p_adj": 0.9996000799840032,
+    "significant": false
+   },
+   "Momentum": {
+    "n": 1859,
+    "avg": 0.5153308230231307,
+    "edge": 0.015330823023130713,
+    "ci": [
+     -0.013179128563743925,
+     0.0449166218396988
+    ],
+    "p_raw": 0.15336932613477305,
+    "p_adj": 0.6324735052989402,
+    "significant": false
+   },
+   "Co-occurrence / graphe": {
+    "n": 1859,
+    "avg": 0.5029585798816568,
+    "edge": 0.00295857988165682,
+    "ci": [
+     -0.026627218934911268,
+     0.033620225927918246
+    ],
+    "p_raw": 0.42451509698060386,
+    "p_adj": 0.9616076784643072,
+    "significant": false
+   },
+   "Chaînes de Markov": {
+    "n": 1859,
+    "avg": 0.49488972565895645,
+    "edge": -0.0051102743410435525,
+    "ci": [
+     -0.03469607315761164,
+     0.023937600860677755
+    ],
+    "p_raw": 0.6304739052189562,
+    "p_adj": 0.998000399920016,
+    "significant": false
+   }
+  },
+  "verdict": "Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.63) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.",
+  "etoiles": {
+   "Étoiles — fréquence": {
+    "n": 1859,
+    "avg": 0.37654653039268426,
+    "edge": 0.020424796648572895,
+    "ci": [
+     -0.0025918137806249476,
+     0.04409343570182733
+    ],
+    "p_raw": 0.04299140171965607,
+    "p_adj": 0.12037592481503699,
+    "significant": false
+   },
+   "Étoiles — lag": {
+    "n": 1859,
+    "avg": 0.36901559978483056,
+    "edge": 0.012893866040719208,
+    "ci": [
+     -0.01004124081047156,
+     0.03715476442749172
+    ],
+    "p_raw": 0.1285742851429714,
+    "p_adj": 0.34833033393321333,
+    "significant": false
+   },
+   "Étoiles — fenêtres": {
+    "n": 1859,
+    "avg": 0.371705217859064,
+    "edge": 0.015583484114952667,
+    "ci": [
+     -0.0075635320390564946,
+     0.0396053053395711
+    ],
+    "p_raw": 0.08818236352729454,
+    "p_adj": 0.2471505698860228,
+    "significant": false
+   }
+  },
+  "etoiles_meta": {
+   "n_points": 1859,
+   "n_models": 3,
+   "best_edge": 0.020424796648572895,
+   "p_global": 0.12037592481503699
+  }
+ },
+ "chi2": {
+  "stat": 59.67,
+  "p": 0.141
+ },
+ "registre": {
+  "rapproche": [
+   {
+    "run_date": "2026-12-22",
+    "draw_date": "2026-12-22",
+    "grid": "1",
+    "model": "uniforme-univers-R7",
+    "nums": "19-30-35-46-47",
+    "stars": "1-11",
+    "seed": "20261222",
+    "jackpot_meur": "38.0",
+    "real_nums": "3-14-18-19-36",
+    "real_stars": "4-6",
+    "match_nums": "1",
+    "match_stars": "0",
+    "rang": 0,
+    "gain_eur": 0.0,
+    "gagnants_rang": "",
+    "gagnants_attendus_rang": ""
+   }
+  ],
+  "cumul": {
+   "grilles": 78,
+   "match_nums": 38,
+   "attendu_nums": 39.0,
+   "ecart_nums": -1.0,
+   "ic95_nums": 11.13,
+   "match_stars": 30,
+   "attendu_stars": 26.0,
+   "ecart_stars": 4.0,
+   "ic95_stars": 8.7,
+   "meilleur": 3,
+   "mise_eur": 195.0,
+   "gains_eur": 35.49,
+   "solde_eur": -159.51,
+   "grilles_en_euros": 78,
+   "rangs_atteints": 6,
+   "gagnants_observes": 3884722.0,
+   "gagnants_attendus": 3742416.0,
+   "taux_partage": 1.038,
+   "depense_euromillions_annee_eur": 197.5,
+   "depense_autres_jeux_eur": 50.6,
+   "depense_annee_eur": 248.1,
+   "budget_eur": 650.0,
+   "annee": 2026
+  }
+ },
+ "disclaimer": "Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.",
+ "equivalence": "Toutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.",
+ "checklist": {
+  "ok": true,
+  "fails": []
+ },
+ "chat_summary": "⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle.\n\nQSC EuroMillions v4.7 — tirage du vendredi 25/12/2026 · 2009 tirages · seed 20261225\nJackpot 54 M€ (fdj.fr) → 1 grille(s) (1 grille, +1 à 100, 150 et 200 M€ (1 pour 54 M€))\n\nG1 : 13 31 40 45 48 ★ 06 12  (joueurs attendus ×0.63, EV nette -1.67 €)\n\nToutes les grilles ci-dessus ont exactement la même probabilité de gain : 1/139 838 160 au rang 1. Le pipeline choisit comment jouer (parmi les grilles les moins jouées), jamais mieux jouer.\nSélection : tirage uniforme (seed) parmi les 10 % de grilles les moins jouées, étoiles parmi les 50 % de paires les moins jouées. Aucun modèle ne choisit les numéros : le diagnostic dit qu'aucun ne bat le hasard (Aucun modèle ne se distingue du hasard sur cet échantillon (p global = 0.63) — les numéros sont tirés au sort dans l'univers impopulaire, aucun modèle ne les choisit.)\nPopularité : R7 — gagnants par rang (pool européen) — 1630 tirages ; étoiles les moins jouées : 12, 10, 11, 1.\nBudget : 248.10 € dépensés en 2026 sur 650 € (dont 50.60 € au Loto).\nCumul : 38 numéros trouvés sur 78 grilles (attendu 39.0, écart -1.0 ± 11.13) · mise 195.00 €, gains 35.49 € · partage observé ×1.04 sur 6 rang(s).\n\n⚠️ Claude ne prédit pas les tirages. Le hasard est sans mémoire. Aucune analyse ne garantit un gain. EV nette structurellement négative (de −1,9 € par grille à 17 M€ de jackpot à −0,5 € au plafond de 250 M€). Les écarts backtestés sont du bruit statistique, mesuré comme tel — méthodologie documentée, pas un oracle."
+}
