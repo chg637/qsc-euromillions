@@ -1,19 +1,19 @@
 {
- "fetched_at": "2026-12-26",
+ "fetched_at": "2026-12-28",
  "added": [
-  "2026-12-23"
+  "2026-12-26"
  ],
  "last_draw": {
-  "date": "2026-12-23",
+  "date": "2026-12-26",
   "has_winner": false,
-  "jackpot_eur": 6000000.0,
+  "jackpot_eur": 2000000.0,
   "jackpot_winners": 0
  },
  "fingerprint": {
-  "n": 2851,
+  "n": 2852,
   "premier": "2008-10-06",
-  "dernier": "2026-12-23",
+  "dernier": "2026-12-26",
   "source": "csv+fdj",
-  "hash": "f3272fc93314"
+  "hash": "310a110fe068"
  }
 }
