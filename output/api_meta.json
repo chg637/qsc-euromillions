@@ -1,23 +1,23 @@
 {
- "fetched_at": "2026-12-29",
+ "fetched_at": "2027-01-01",
  "added": [
-  "2026-12-25"
+  "2026-12-29"
  ],
  "last_draw": {
-  "date": "2026-12-25",
-  "has_winner": true,
-  "jackpot_eur": 53926034.0,
-  "jackpot_winners": 1
+  "date": "2026-12-29",
+  "has_winner": false,
+  "jackpot_eur": 0.0,
+  "jackpot_winners": 0
  },
- "attendu": "2026-12-25",
- "perime_apres_api": "2026-12-22",
+ "attendu": "2026-12-29",
+ "perime_apres_api": "2026-12-25",
  "a_jour": true,
  "rejetes": [],
  "fingerprint": {
-  "n": 2010,
+  "n": 2011,
   "premier": "2004-02-13",
-  "dernier": "2026-12-25",
+  "dernier": "2026-12-29",
   "source": "csv+fdj",
-  "hash": "8e93464b1869"
+  "hash": "d35869bf8ad6"
  }
 }
